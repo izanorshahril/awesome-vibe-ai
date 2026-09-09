@@ -97,6 +97,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | [OpenRouter](https://openrouter.ai/) | Unified API gateway accessing many models with routing, fallbacks, and price comparisons. |
 | [Poolside](https://github.com/poolsideai) | Open model platform and developer ecosystem for Laguna coding models. |
 | [Together AI](https://www.together.ai/) | Cloud platform for open model inference, fine-tuning, and serverless hosting. |
+| [XiuRouter](https://router.xiu.ai/en) | Paid multi-model API supporting Chat Completions, Responses, Anthropic Messages and Gemini GenerateContent, with per-request usage and cost records. |
 
 ## Open Models and Reasoning Models
 
