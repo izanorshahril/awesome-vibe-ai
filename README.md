@@ -4,6 +4,10 @@
 
 This README combines patterns from broad AI directories, LLM app cookbooks, generative AI lists, agent directories, and practical tool indexes. It favors open source, developer accessibility, and useful tool categories over enterprise procurement lists.
 
+<!-- viberaven:begin -->
+Generated reference pages: [Summary](docs/SUMMARY.md), [Workflows](docs/workflows.md), [Guide](docs/guide.md), [Timeline](docs/timeline.md), [Glossary](docs/glossary.md).
+<!-- viberaven:end -->
+
 ## Contents
 
 - [Major AI Ecosystems and Multi-Product Providers](#major-ai-ecosystems-and-multi-product-providers)
