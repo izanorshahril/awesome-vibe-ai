@@ -304,7 +304,7 @@ footer { font-size: 12px; color: var(--ink-3); }
 <body>
 <div class="page">
   <header>
-    <span class="eyebrow">Benchmark comparison &middot; offline copy &middot; built 16 November 2026</span>
+    <span class="eyebrow">Benchmark comparison &middot; offline copy &middot; updated 18 November 2026</span>
     <h1>Score vs cost, two benchmarks side by side</h1>
     <p class="standfirst">The same question asked twice: what do you get for the money. Each panel plots one benchmark's score against its own cost measure on a log axis, splits the field at its medians, and traces the frontier. The filters are shared, so picking a vendor or a model family moves both panels at once.</p>
   </header>
@@ -372,7 +372,7 @@ footer { font-size: 12px; color: var(--ink-3); }
     <div id="tables"></div>
   </details>
 
-  <footer>Sources: <a href="https://aicodingdaily.com/leaderboard">aicodingdaily.com/leaderboard</a> (updated 15 Nov 2026) and <a href="https://artificialanalysis.ai/leaderboards/models">artificialanalysis.ai/leaderboards/models</a> (read 16 Nov 2026). Figures transcribed from those pages; re-check them against the source before relying on them.</footer>
+  <footer>Selected results from <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily</a> (18 Nov 2026) and the <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis model leaderboard</a> and <a href="https://artificialanalysis.ai/providers/openai">OpenAI provider table</a> (16&ndash;18 Nov 2026).</footer>
 </div>
 
 <script>
@@ -390,7 +390,7 @@ footer { font-size: 12px; color: var(--ink-3); }
  *   name    display name
  *   org     who publishes it
  *   url     source page
- *   updated when the numbers were read
+ *   updated date or date range for the snapshot
  *   yLabel  what the score axis measures
  *   xLabel  what the cost axis measures
  *   costUnit  what one unit of cost buys, named in prose ("coding prompt")
@@ -411,7 +411,7 @@ const BENCHMARKS = [
     name: "Coding score vs cost per prompt",
     org: "AI Coding Daily",
     url: "https://aicodingdaily.com/leaderboard",
-    updated: "15 Nov 2026",
+    updated: "18 Nov 2026",
     yLabel: "Total points (max 90)",
     xLabel: "Average cost per prompt (log)",
     costUnit: "coding prompt",
@@ -424,7 +424,11 @@ const BENCHMARKS = [
       ["GPT-6-Astra (High)", "GPT-6 Astra", "OpenAI", 84.25, 0.96, 18.6, 18.17, 9.03, 18.47, 20, "Codex CLI"],
       ["GPT-6-Astra (Medium)", "GPT-6 Astra", "OpenAI", 83.89, 0.69, 18.2, 17.83, 9.38, 18.5, 20, "Codex CLI"],
       ["GPT-6.1-Sol (High)", "GPT-6.1 Sol", "OpenAI", 83.86, 0.23, 18.5, 18.83, 9.03, 18, 19.5, "Codex CLI"],
+      ["GPT-6.2-Astra (High)", "GPT-6.2 Astra", "OpenAI", 83.48, 0.72, 18.73, 19.83, 7.15, 17.77, 20, "Codex CLI"],
+      ["GPT-6.2-Astra (Medium)", "GPT-6.2 Astra", "OpenAI", 83.39, 0.48, 18.42, 19.17, 7.57, 18.23, 20, "Codex CLI"],
+      ["GPT-6.2-Sol (High)", "GPT-6.2 Sol", "OpenAI", 83.15, 0.3, 19.17, 19.17, 8.54, 17.27, 19, "Codex CLI"],
       ["Opus 5.5 (Medium)", "Claude Opus 5.5", "Anthropic", 83.15, 0.57, 18.95, 18.5, 7.98, 18.5, 19.5, "Claude Code"],
+      ["GPT-6.2-Sol (Medium)", "GPT-6.2 Sol", "OpenAI", 83.1, 0.22, 19.12, 19.17, 8.61, 17.5, 19.2, "Codex CLI"],
       ["GPT-6.1-Sol (Medium)", "GPT-6.1 Sol", "OpenAI", 83.04, 0.15, 18.17, 18, 9.1, 18.27, 19.5, "Codex CLI"],
       ["Sonnet 5.5 (High)", "Claude Sonnet 5.5", "Anthropic", 80.58, 0.34, 18.68, 18.5, 7.6, 16.83, 19, "Claude Code"],
       ["Kimi K3.1 Pro (Max)", "Kimi K3.1 Pro", "Moonshot", 79.85, 0.74, 18.55, 18.33, 8.75, 16.47, 17.75, "OpenCode"],
@@ -439,6 +443,7 @@ const BENCHMARKS = [
       ["Kimi K3.1 Pro (High)", "Kimi K3.1 Pro", "Moonshot", 75.47, 0.25, 17.7, 17.33, 7.36, 17.8, 17.25, "OpenCode"],
       ["Sonnet 5.5 (Medium)", "Claude Sonnet 5.5", "Anthropic", 75.44, 0.2, 17.88, 18.33, 6.18, 16.63, 17.25, "Claude Code"],
       ["Grok 4.7 (High)", "Grok 4.7", "xAI", 75.44, 1.85, 17.7, 18.33, 8.06, 15.6, 16.25, "Cursor"],
+      ["Qwen4-Max (High)", "Qwen4 Max", "Alibaba", 73.67, 0.21, 18.15, 16.83, 6.95, 18.37, 14.15, "OpenCode"],
       ["Gemini 4 Hydrogen (Medium)", "Gemini 4 Hydrogen", "Google", 73.44, null, 17.35, 16.17, 6.18, 17.27, 16.75, "Antigravity"],
       ["GPT-6-Luna (Max)", "GPT-6 Luna", "OpenAI", 73.06, 0.03, 18.12, 17.17, 7.08, 16.03, 16.7, "Codex CLI"],
       ["Gemini 4 Argon (High)", "Gemini 4 Argon", "Google", 72.46, null, 17.15, 18.5, 7.64, 15.17, 14.25, "Devin"],
@@ -451,6 +456,7 @@ const BENCHMARKS = [
       ["Qwen 3.8 Max (0902) (High)", "Qwen3.8 Max", "Alibaba", 70.68, 0.4, 17.75, 18, 5.45, 17.7, 12.95, "OpenCode"],
       ["GLM-5.3 (High)", "GLM-5.3", "Zhipu", 70.29, 0.19, 17.55, 17.67, 5.38, 16.27, 14.7, "OpenCode"],
       ["GPT-6.1-Terra (High)", "GPT-6.1 Terra", "OpenAI", 69.31, 0.05, 16.12, 16.17, 7.85, 14.77, 14.4, "Codex CLI"],
+      ["Tencent Hy4 Flash (High)", "Hy4 Flash", "Tencent", 68.81, null, 17.62, 17.67, 5.14, 16.73, 14.2, "OpenCode"],
       ["SWE-2 Flash (High)", "SWE-2 Flash", "Cognition", 68.62, null, 17.4, 17.33, 4.24, 17.4, 13, "Devin"],
       ["MiMo-V2.6 Pro (High)", "MiMo-V2.6 Pro", "Xiaomi", 68.37, 0.09, 17.41, 18, 6.18, 15.23, 12.15, "OpenCode"],
       ["GPT-6.1-Terra (Medium)", "GPT-6.1 Terra", "OpenAI", 68.22, 0.04, 16.28, 16.17, 7.43, 15.67, 14.45, "Codex CLI"],
@@ -478,29 +484,37 @@ const BENCHMARKS = [
     name: "Intelligence Index vs cost per task",
     org: "Artificial Analysis",
     url: "https://artificialanalysis.ai/leaderboards/models",
-    updated: "16 Nov 2026",
+    updated: "16–18 Nov 2026",
     yLabel: "Intelligence Index",
     xLabel: "Cost per Index task (log)",
     costUnit: "Index task",
-    note: "a 10-evaluation composite, only part of it coding",
+    note: "composite of coding and other evaluations",
     fields: [["ctx", "Context window"]],
     rows: [
       ["Claude Fable 5.2 (max)", "Claude Fable 5.2", "Anthropic", 65, 26.54, "1M"],
       ["Claude Fable 5.2 (xhigh)", "Claude Fable 5.2", "Anthropic", 62, 14.83, "1M"],
+      ["GPT-6.2 Astra (max)", "GPT-6.2 Astra", "OpenAI", 62, 4, "1M"],
       ["Claude Fable 5.2 (high)", "Claude Fable 5.2", "Anthropic", 62, 9.08, "1M"],
+      ["GPT-6.2 Astra (xhigh)", "GPT-6.2 Astra", "OpenAI", 62, 2.52, "1M"],
       ["Gemini 4 Carbon (high)", "Gemini 4 Carbon", "Google", 60, 5.48, "1M"],
+      ["GPT-6.2 Astra (high)", "GPT-6.2 Astra", "OpenAI", 60, 2.07, "1M"],
       ["Claude Opus 5.5 (max)", "Claude Opus 5.5", "Anthropic", 59, 10.04, "1M"],
       ["Gemini 4 Carbon (medium)", "Gemini 4 Carbon", "Google", 58, 4.68, "1M"],
+      ["GPT-6.2 Sol (max)", "GPT-6.2 Sol", "OpenAI", 57, 1.01, "1M"],
+      ["GPT-6.2 Astra (medium)", "GPT-6.2 Astra", "OpenAI", 57, 1.62, "1M"],
       ["GPT-6 Astra (max)", "GPT-6 Astra", "OpenAI", 57, 6.24, "1M"],
       ["Claude Opus 5.5 (xhigh)", "Claude Opus 5.5", "Anthropic", 57, 6.05, "1M"],
       ["Claude Fable 5.2 (medium)", "Claude Fable 5.2", "Anthropic", 56, 3.8, "1M"],
+      ["GPT-6.2 Sol (xhigh)", "GPT-6.2 Sol", "OpenAI", 56, 0.65, "1M"],
       ["GPT-6 Astra (xhigh)", "GPT-6 Astra", "OpenAI", 55, 3.66, "1M"],
       ["Claude Sonnet 5.5 (max)", "Claude Sonnet 5.5", "Anthropic", 55, 10.02, "1M"],
       ["GPT-6.1 Sol (max)", "GPT-6.1 Sol", "OpenAI", 55, 1.27, "1M"],
+      ["GPT-6.2 Sol (high)", "GPT-6.2 Sol", "OpenAI", 55, 0.56, "1M"],
       ["GPT-6 Astra (high)", "GPT-6 Astra", "OpenAI", 55, 3.24, "1M"],
       ["Gemini 4 Carbon (low)", "Gemini 4 Carbon", "Google", 54, 5.22, "1M"],
       ["Claude Fable 5.2 (low)", "Claude Fable 5.2", "Anthropic", 54, 3.1, "1M"],
       ["Gemini 4 Hydrogen (xhigh)", "Gemini 4 Hydrogen", "Google", 54, 3.16, "1M"],
+      ["GPT-6.2 Sol (medium)", "GPT-6.2 Sol", "OpenAI", 53, 0.41, "1M"],
       ["GPT-6.1 Sol (xhigh)", "GPT-6.1 Sol", "OpenAI", 52, 0.76, "1M"],
       ["GPT-6 Astra (medium)", "GPT-6 Astra", "OpenAI", 52, 2.73, "1M"],
       ["Claude Opus 5.5 (high)", "Claude Opus 5.5", "Anthropic", 52, 3.46, "1M"],
@@ -514,6 +528,7 @@ const BENCHMARKS = [
       ["Claude Opus 5.5 (medium)", "Claude Opus 5.5", "Anthropic", 48, 2.45, "1M"],
       ["Kimi K3.1 Pro", "Kimi K3.1 Pro", "Moonshot", 46, 3.68, "1M"],
       ["GPT-6.1 Sol (medium)", "GPT-6.1 Sol", "OpenAI", 46, 0.36, "1M"],
+      ["GPT-6.2 Astra (low)", "GPT-6.2 Astra", "OpenAI", 46, 0.66, "1M"],
       ["GPT-6.1 Terra (xhigh)", "GPT-6.1 Terra", "OpenAI", 45, 0.4, "1M"],
       ["Muse Wonder (max)", "Muse Wonder", "Meta", 44, 6.95, "1M"],
       ["GPT-6 Astra (low)", "GPT-6 Astra", "OpenAI", 43, 1.42, "1M"],
@@ -522,6 +537,7 @@ const BENCHMARKS = [
       ["GPT-6.1 Terra (high)", "GPT-6.1 Terra", "OpenAI", 42, 0.26, "1M"],
       ["Muse Wonder (high)", "Muse Wonder", "Meta", 41, 4.56, "1M"],
       ["Gemini 4 Hydrogen (medium)", "Gemini 4 Hydrogen", "Google", 41, 0.8, "1M"],
+      ["GPT-6.2 Sol (low)", "GPT-6.2 Sol", "OpenAI", 41, 0.18, "1M"],
       ["GPT-6.1 Terra (medium)", "GPT-6.1 Terra", "OpenAI", 38, 0.17, "1M"],
       ["Claude Haiku 5.5 (max)", "Claude Haiku 5.5", "Anthropic", 36, 0.41, "1M"],
       ["Muse Ember (max)", "Muse Ember", "Meta", 36, 0.14, "1M"],
