@@ -8,7 +8,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 Generated reference pages: [Summary](docs/SUMMARY.md), [Setups](docs/setups.md), [Guide](docs/guide.md), [Timeline](docs/timeline.md), [Glossary](docs/glossary.md).
 <!-- viberaven:end -->
 
-The VibeRaven reference pages use the reviewed corpus as of 18 November 2026.
+The VibeRaven reference pages use the reviewed corpus snapshot dated in the [summary](docs/SUMMARY.md).
 The summary reports how many distinct channels and authors discussed each tool.
 
 ## Contents
