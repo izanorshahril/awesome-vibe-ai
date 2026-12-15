@@ -406,8 +406,6 @@ The summary reports how many distinct channels and authors discussed each tool.
 
 ## Benchmarks and Leaderboards
 
-Open the [interactive score vs. cost comparison](benchmark-score-vs-cost.html) in a browser to compare selected runs from AI Coding Daily and Artificial Analysis.
-
 | Resource | Notes |
 | --- | --- |
 | [AgentBench](https://github.com/THUDM/AgentBench) | Open benchmark for evaluating LLMs as multi-environment agents. |
