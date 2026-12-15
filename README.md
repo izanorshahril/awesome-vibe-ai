@@ -4,6 +4,13 @@
 
 This README combines patterns from broad AI directories, LLM app cookbooks, generative AI lists, agent directories, and practical tool indexes. It favors open source, developer accessibility, and useful tool categories over enterprise procurement lists.
 
+<!-- viberaven:begin -->
+Generated reference pages: [Summary](docs/SUMMARY.md), [Setups](docs/setups.md), [Guide](docs/guide.md), [Timeline](docs/timeline.md), [Glossary](docs/glossary.md).
+<!-- viberaven:end -->
+
+The VibeRaven reference pages use the reviewed corpus snapshot dated in the [summary](docs/SUMMARY.md).
+The summary reports how many distinct channels and authors discussed each tool.
+
 ## Contents
 
 - [Major AI Ecosystems and Multi-Product Providers](#major-ai-ecosystems-and-multi-product-providers)
@@ -117,6 +124,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | [LocalAI](https://github.com/mudler/LocalAI) | OpenAI-compatible local inference server for CPU/GPU hardware. |
 | [Ollama](https://github.com/ollama/ollama) | Local model runner with a simple CLI, REST API, and model library. |
 | [Open WebUI](https://github.com/open-webui/open-webui) | Feature-rich self-hosted AI Web UI supporting local and remote models. |
+| [SGLang](https://www.sglang.io/) | Open-source serving framework for language and multimodal models. |
 | [vLLM](https://github.com/vllm-project/vllm) | High-throughput LLM serving engine for production local/cloud inference. |
 | [LM Studio](https://lmstudio.ai/) | Free desktop app for discovering, downloading, and running local LLMs. |
 
@@ -166,7 +174,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | [OpenHands](https://github.com/All-Hands-AI/OpenHands) | Open-source autonomous software engineering platform and agent. |
 | [OpenInterpreter](https://github.com/openinterpreter/openinterpreter) | Open-source code interpreter running code locally in terminal. |
 | [OpenSquilla](https://github.com/opensquilla/opensquilla) | Open-source coding agent featuring multi-provider smart cost routing. |
-| [Pi](https://github.com/earendil-works/pi) | Open-source lightweight terminal coding agent architecture. |
+| [Pi](https://github.com/earendil-works/pi) | Open-source terminal coding agent with skills, prompt templates, and a TypeScript SDK. |
 | [PR-Agent](https://github.com/qodo-ai/pr-agent) | Open-source AI pull request reviewer, doc generator, and code improver. |
 | [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) | Open-source coding and research agent by Prime Intellect. |
 | [Reasonix](https://github.com/esengine/DeepSeek-Reasonix) | DeepSeek-native agent tailored for reasoning and coding. |
@@ -205,11 +213,15 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 
 | Resource | Notes |
 | --- | --- |
+| [Abide](https://github.com/coldteadotai/abide) | Hooks that flag coding-agent edits against rules in `AGENTS.md` and `CLAUDE.md` using the hosted Jev model. |
 | [Honey for Devs](https://github.com/Green-PT/honey-for-devs) | Token optimization and anti-verbosity skill designed to eliminate conversational filler and enforce compact execution. |
 | [I Have ADHD](https://github.com/ayghri/i-have-adhd) | Cognitive load reduction skill structuring outputs into action-first numbered steps with time estimates. |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Curated agent workflows covering structured PRD generation (`to-spec`), ticket breakdowns, design interviews (`grill-me`), and TDD. |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Open-source agent skill collection for TDD, debugging, code review, and domain modeling. |
+| [mcpc](https://github.com/apify/mcpc) | CLI client for inspecting MCP servers and calling their tools over stdio or HTTP. |
+| [Peon Ping](https://www.peonping.com/) | Audio alerts when a coding agent finishes or requests approval. |
 | [pi-pstack skills](https://github.com/kkgogogo17/pi-pstack/tree/main/skills) | Open-source skill pack for the Pi coding agent stack. |
 | [pstack](https://github.com/cursor/plugins/tree/main/plugins/pstack) | Deep-first workflow focusing on rigorous planning, verification maintenance, unslop code cleaning, and parallelized execution. |
+| [RTK](https://www.rtk-ai.app/) | CLI that filters verbose command output before it reaches a coding agent's context. |
 
 ## LLM Applications, Workflow Nodes, and Templates
 
@@ -268,6 +280,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 
 | Resource | Notes |
 | --- | --- |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | Video rendering engine for HTML compositions that agents can edit and render from code. |
 | [HunyuanVideo](https://github.com/Tencent-Hunyuan/HunyuanVideo) | Open-source high-resolution video generation model. |
 | [Kling AI](https://kling.ai/) | Text and image-to-video generation tool. |
 | [Luma Dream Machine](https://lumalabs.ai/dream-machine) | Generative video and 3D-adjacent visual generation engine. |
@@ -290,6 +303,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | [Deepgram](https://deepgram.com/) | Realtime speech-to-text and text-to-speech API. |
 | [ElevenLabs](https://elevenlabs.io/) | Synthetic voice generation, voice clone, and conversational agent API. |
 | [LiveKit Agents](https://github.com/livekit/agents) | Open-source framework for building realtime voice and video AI agents. |
+| [Murmur](https://github.com/letsgetrusty/Murmur) | On-device dictation, text cleanup, and read-aloud for Apple Silicon Macs. |
 | [Pipecat](https://github.com/pipecat-ai/pipecat) | Open-source framework for real-time multimodal and voice agents. |
 | [Rasa](https://github.com/RasaHQ/rasa) | Open-source conversational assistant framework. |
 | [Vapi](https://vapi.ai/) | Low-latency orchestration API for voice assistants. |
@@ -322,6 +336,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | [pgvector](https://github.com/pgvector/pgvector) | Open-source vector similarity search extension for PostgreSQL. |
 | [Pinecone](https://www.pinecone.io/) | Managed cloud vector database for production RAG systems. |
 | [Qdrant](https://github.com/qdrant/qdrant) | High-performance open-source vector search engine built in Rust. |
+| [Qdrant Edge](https://qdrant.tech/documentation/edge/) | Embedded vector search that runs inside the application process without a database server. |
 | [Weaviate](https://github.com/weaviate/weaviate) | Open-source vector database with hybrid keyword and vector search. |
 
 ### Graph RAG and Knowledge Graph Retrieval
@@ -339,6 +354,7 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | Resource | Notes |
 | --- | --- |
 | [Cognee](https://github.com/topoteretes/cognee) | Open-source memory and graph pipeline for AI app context. |
+| [Hindsight](https://github.com/vectorize-io/hindsight) | Agent memory service that retrieves past information and synthesizes answers across stored memories. |
 | [Mem0](https://github.com/mem0ai/mem0) | Open-source personalized memory layer for AI agents. |
 | [Zep](https://github.com/getzep/zep) | Open-source long-term memory engine and graph store for agents. |
 
@@ -347,6 +363,8 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 | Resource | Notes |
 | --- | --- |
 | [Docling](https://github.com/docling-project/docling) | Open-source document processing tool for PDF, DOCX, and images. |
+| [LightOnOCR-2-1B](https://huggingface.co/lightonai/LightOnOCR-2-1B) | 1B-parameter OCR model for extracting text in reading order from scans and document images. |
+| [QMD](https://github.com/tobi/qmd) | Local Markdown index with keyword search, semantic retrieval, and reranking for notes and docs. |
 | [Unstructured](https://github.com/Unstructured-IO/unstructured) | Open-source document parsing library for RAG data preparation. |
 
 ### Full-Stack RAG Engines and Systems
@@ -388,9 +406,12 @@ This README combines patterns from broad AI directories, LLM app cookbooks, gene
 
 ## Benchmarks and Leaderboards
 
+Open the [interactive score vs. cost comparison](benchmark-score-vs-cost.html) in a browser to compare selected runs from AI Coding Daily and Artificial Analysis.
+
 | Resource | Notes |
 | --- | --- |
 | [AgentBench](https://github.com/THUDM/AgentBench) | Open benchmark for evaluating LLMs as multi-environment agents. |
+| [AI Coding Daily](https://aicodingdaily.com/leaderboard) | Compares coding scores and average cost per prompt for model and harness combinations. |
 | [Artificial Analysis](https://artificialanalysis.ai/) | Independent benchmark comparing model speed, latency, quality, and cost. |
 | [LiveBench](https://livebench.ai/) | Uncontaminated continuously-updated benchmark suite for LLMs. |
 | [LMArena](https://lmarena.ai/) | Crowdsourced blind Elo ranking arena for LLMs. |

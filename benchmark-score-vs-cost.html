@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark Score vs Cost</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: shared filter bar on top, then a responsive two-up grid of benchmark panels. */
+:root {
+  color-scheme: light;
+  --surface-1: #fcfcfb;
+  --plane: #f3f3f0;
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #6e6c67;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --hairline: rgba(11, 11, 11, 0.10);
+  --p1: #2a78d6;  /* OpenAI */
+  --p2: #eda100;  /* Anthropic */
+  --p3: #e87ba4;  /* DeepSeek */
+  --p4: #008300;  /* Alibaba */
+  --p-other: #898781;
+  --wash: rgba(42, 120, 214, 0.055);
+  --chip: rgba(11, 11, 11, 0.045);
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-1: #1a1a19; --plane: #0d0d0d;
+    --ink-1: #f0efec; --ink-2: #c3c2b7; --ink-3: #898781;
+    --grid: #2c2c2a; --axis: #383835; --hairline: rgba(255, 255, 255, 0.10);
+    --p1: #3987e5; --p2: #c98500; --p3: #d55181; --p4: #008300; --p-other: #898781;
+    --wash: rgba(57, 135, 229, 0.085); --chip: rgba(255, 255, 255, 0.06);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-1: #1a1a19; --plane: #0d0d0d;
+  --ink-1: #f0efec; --ink-2: #c3c2b7; --ink-3: #898781;
+  --grid: #2c2c2a; --axis: #383835; --hairline: rgba(255, 255, 255, 0.10);
+  --p1: #3987e5; --p2: #c98500; --p3: #d55181; --p4: #008300; --p-other: #898781;
+  --wash: rgba(57, 135, 229, 0.085); --chip: rgba(255, 255, 255, 0.06);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink-1);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+img { max-width: 100%; }
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+h1 {
+  margin: 0; font-size: clamp(1.55rem, 1.2rem + 1.6vw, 2.2rem);
+  font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.standfirst { margin: 0; max-width: 72ch; color: var(--ink-2); }
+
+/* shared filter bar */
+.filters {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface-1); border: 1px solid var(--hairline);
+  border-radius: 10px; padding: 12px 14px;
+}
+.filterrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.flabel {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3); font-weight: 500;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  font: inherit; font-size: 12.5px; color: var(--ink-2);
+  background: var(--chip); border: 1px solid transparent; border-radius: 999px;
+  padding: 4px 11px 4px 8px; cursor: pointer;
+}
+.chip:hover { border-color: var(--hairline); }
+.chip[aria-pressed="true"] { border-color: var(--ink-3); color: var(--ink-1); }
+.chip .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.chip svg { display: block; overflow: visible; flex: none; }
+select, .reset {
+  font: inherit; font-size: 13px; color: var(--ink-1);
+  background: var(--surface-1); border: 1px solid var(--hairline);
+  border-radius: 7px; padding: 5px 9px; max-width: 100%;
+}
+.reset { cursor: pointer; color: var(--ink-2); }
+.reset:hover { border-color: var(--ink-3); }
+.check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.check input { accent-color: var(--p1); width: 15px; height: 15px; }
+
+/* multi-select facets, segmented controls, family picker */
+.mini {
+  font: inherit; font-size: 11.5px; color: var(--ink-2); cursor: pointer;
+  background: none; border: 1px solid var(--hairline); border-radius: 999px; padding: 3px 10px;
+}
+.mini:hover { border-color: var(--ink-3); color: var(--ink-1); }
+.seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: 7px; overflow: hidden; }
+.seg button {
+  font: inherit; font-size: 12.5px; color: var(--ink-2); cursor: pointer;
+  background: none; border: 0; border-right: 1px solid var(--hairline); padding: 4px 11px;
+}
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--chip); color: var(--ink-1); font-weight: 500; }
+#efforts .chip[aria-pressed="false"] { text-decoration: line-through; opacity: 0.5; }
+.hint { font-size: 12.5px; color: var(--ink-3); }
+/* model picker tree: vendor > release > effort variant */
+.pickerbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pickerbar input[type="search"] {
+  font: inherit; font-size: 13px; color: var(--ink-1); min-width: 240px; flex: 1 1 240px;
+  background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 7px; padding: 5px 9px;
+}
+.tree {
+  max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 4px 8px;
+}
+.tnode { border-bottom: 1px solid var(--grid); }
+.tnode:last-child { border-bottom: 0; }
+.trow {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 8px; font-size: 13px; color: var(--ink-2); min-width: 0;
+}
+.trow input[type="checkbox"] { accent-color: var(--p1); width: 15px; height: 15px; flex: none; margin: 0; }
+.trow .tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrow { font-weight: 500; color: var(--ink-1); }
+.frow { padding-left: 26px; }
+.mrow { padding-left: 52px; font-size: 12.5px; cursor: pointer; }
+.mrow:hover { background: var(--chip); }
+.mrow.struck .tname { text-decoration: line-through; opacity: 0.55; }
+.caret {
+  font: inherit; font-size: 11px; line-height: 1; color: var(--ink-3); cursor: pointer;
+  background: none; border: 0; padding: 2px 3px; flex: none;
+}
+.caret:hover { color: var(--ink-1); }
+.trow .swatch { display: block; overflow: visible; flex: none; }
+.trow .n { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: none; }
+.trow .eff, .trow .tag {
+  font-size: 10.5px; color: var(--ink-3); background: var(--chip);
+  border-radius: 999px; padding: 1px 7px; flex: none;
+}
+.only {
+  font: inherit; font-size: 11px; color: var(--ink-3); cursor: pointer; flex: none;
+  background: none; border: 1px solid var(--hairline); border-radius: 999px; padding: 1px 8px;
+  margin-left: auto; opacity: 0.6; transition: opacity 90ms linear;
+}
+.trow:hover .only, .only:focus-visible { opacity: 1; }
+.only:hover { color: var(--ink-1); border-color: var(--ink-3); }
+.tempty { padding: 10px; font-size: 13px; color: var(--ink-3); }
+.caveat {
+  margin: 0; max-width: 100ch; font-size: 13px; color: var(--ink-2);
+  border-left: 3px solid var(--p2); padding: 2px 0 2px 12px;
+}
+.scope {
+  display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.scope b { font-weight: 500; color: var(--ink-1); }
+.scope .warn { color: var(--p2); }
+.limits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.limits label { display: inline-flex; align-items: center; gap: 5px; }
+.limits input {
+  font: inherit; font-family: var(--mono); font-size: 12px; width: 72px; color: var(--ink-1);
+  background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 6px; padding: 3px 6px;
+}
+.detail {
+  font-size: 12.5px; color: var(--ink-2); min-height: 2.6em;
+  border-top: 1px solid var(--grid); padding-top: 7px; margin-top: 2px;
+}
+.detail b { color: var(--ink-1); font-weight: 500; }
+.detail .muted { color: var(--ink-3); }
+.detail kbd {
+  font-family: var(--mono); font-size: 11px; border: 1px solid var(--hairline);
+  border-radius: 4px; padding: 0 4px; color: var(--ink-3);
+}
+.mark.pinned { stroke: var(--ink-1); stroke-width: 2.5; }
+.hit:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend svg { display: block; overflow: visible; flex: none; }
+@media (prefers-reduced-motion: reduce) { .only { transition: none; } }
+
+.famwrap { background: none; border: 0; padding: 0; border-radius: 0; }
+.famwrap > summary { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 400; }
+.famcount {
+  font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+  background: var(--chip); border-radius: 999px; padding: 2px 9px;
+}
+.famtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; }
+.famtools input[type="search"] {
+  font: inherit; font-size: 13px; color: var(--ink-1); min-width: 220px;
+  background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 7px; padding: 5px 9px;
+}
+.famlist {
+  max-height: 210px; overflow-y: auto;
+  border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px;
+  columns: 4 180px; column-gap: 20px;
+}
+.famgroup {
+  font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+  margin: 8px 0 3px; break-inside: avoid;
+}
+.famitem {
+  display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2);
+  cursor: pointer; break-inside: avoid; padding: 1px 0;
+}
+.famitem input { accent-color: var(--p1); width: 14px; height: 14px; flex: none; }
+.famitem .n { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11.5px; color: var(--ink-3); }
+.stats span { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.stats i { font-style: normal; letter-spacing: 0.05em; text-transform: uppercase; font-size: 10px; }
+.stats b {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-weight: 500; color: var(--ink-1); font-size: 12.5px;
+}
+.tabtitle { margin: 18px 0 0; font-size: 13px; font-weight: 600; }
+.chip:focus-visible, select:focus-visible, .reset:focus-visible, input:focus-visible {
+  outline: 2px solid var(--p1); outline-offset: 2px;
+}
+
+/* panels */
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+.panel {
+  position: relative; min-width: 0;
+  background: var(--surface-1); border: 1px solid var(--hairline);
+  border-radius: 10px; padding: 12px 12px 6px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.phead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.phead h2 { margin: 0; font-size: 14px; font-weight: 600; flex: 1 1 auto; min-width: 0; }
+.psub { font-size: 12.5px; color: var(--ink-3); margin: 0; }
+.psub a { color: inherit; }
+.scroller { overflow-x: auto; }
+svg.plot { display: block; width: 100%; min-width: 480px; height: auto; }
+text { font-family: var(--sans); }
+.tick { font-size: 10.5px; fill: var(--ink-3); font-family: var(--mono); }
+.axis-title { font-size: 11.5px; fill: var(--ink-2); font-weight: 500; }
+.quad-label { font-size: 10.5px; fill: var(--ink-3); letter-spacing: 0.03em; }
+.pt-label { font-size: 11px; fill: var(--ink-2); }
+.pt-label.dim { fill: var(--ink-3); font-size: 10px; }
+.mark { stroke: var(--surface-1); stroke-width: 2; }
+.mark.faded { opacity: 0.16; }
+.mark.on { stroke: var(--ink-1); }
+.mark.pick { stroke: var(--ink-1); stroke-width: 2.5; }
+.hit { fill: transparent; cursor: pointer; }
+.empty { font-size: 12px; fill: var(--ink-3); }
+
+.tip {
+  position: absolute; pointer-events: none; opacity: 0; transition: opacity 90ms linear;
+  background: var(--surface-1); border: 1px solid var(--hairline);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  border-radius: 8px; padding: 9px 11px; min-width: 190px; z-index: 5;
+}
+.tip.show { opacity: 1; }
+.tip h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+.tip .vendor { margin: 0 0 6px; font-size: 11px; color: var(--ink-3); }
+.tip dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-size: 12px; }
+.tip dt { color: var(--ink-3); }
+.tip dd { margin: 0; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.notes { display: flex; flex-direction: column; gap: 9px; font-size: 13px; color: var(--ink-2); }
+.notes p { margin: 0; max-width: 90ch; }
+.notes code { font-family: var(--mono); font-size: 12px; }
+details {
+  background: var(--surface-1); border: 1px solid var(--hairline);
+  border-radius: 10px; padding: 12px 14px;
+}
+summary { cursor: pointer; font-size: 14px; font-weight: 500; }
+summary::marker { color: var(--ink-3); }
+.tablescroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child,
+th:nth-child(2), td:nth-child(2),
+th:nth-child(3), td:nth-child(3) { text-align: left; }
+th:nth-child(2), td:nth-child(2) { white-space: normal; min-width: 160px; }
+th { color: var(--ink-3); font-weight: 500; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+footer { font-size: 12px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <span class="eyebrow">Benchmark comparison &middot; offline copy &middot; updated 18 November 2026</span>
+    <h1>Score vs cost, two benchmarks side by side</h1>
+    <p class="standfirst">The same question asked twice: what do you get for the money. Each panel plots one benchmark's score against its own cost measure on a log axis, splits the field at its medians, and traces the frontier. The filters are shared, so picking a vendor or a model family moves both panels at once.</p>
+  </header>
+
+  <div class="filters">
+    <div class="filterrow">
+      <span class="flabel">Effort</span>
+      <div class="chips" id="efforts" role="group" aria-label="Filter by effort level"></div>
+      <button type="button" class="mini" data-clear="efforts">All efforts</button>
+      <span class="hint">click to strike one out across every model</span>
+    </div>
+
+    <div class="pickerbar">
+      <span class="flabel">Models</span>
+      <span class="famcount" id="pickcount">all</span>
+      <input type="search" id="search" placeholder="Search vendor, release or variant" aria-label="Search models">
+      <button type="button" class="mini" id="pick-listed">Keep only matches</button>
+      <button type="button" class="mini" id="pick-all">Select all</button>
+      <button type="button" class="mini" id="pick-none">Select none</button>
+      <button type="button" class="mini" id="toggle-open">Expand all</button>
+      <label class="check" for="both"><input type="checkbox" id="both"> Only releases listed in both datasets</label>
+      <span class="hint">release-level, not per variant</span>
+    </div>
+    <div class="tree" id="tree" aria-label="Vendors, releases and effort variants"></div>
+
+    <div class="filterrow">
+      <span class="flabel">Cost axis</span>
+      <div class="seg" id="scale" role="group" aria-label="Cost axis scale">
+        <button type="button" data-v="log">Log</button>
+        <button type="button" data-v="linear">Linear</button>
+      </div>
+      <span class="flabel">Pareto</span>
+      <div class="seg" id="pareto" role="group" aria-label="Pareto line mode">
+        <button type="button" data-v="overall">Overall</button>
+        <button type="button" data-v="vendor">By vendor</button>
+        <button type="button" data-v="off">Off</button>
+      </div>
+      <span class="flabel">Axes</span>
+      <div class="seg" id="axes" role="group" aria-label="Axis and median scope">
+        <button type="button" data-v="fit" title="Scales and medians follow the current selection">Fit selection</button>
+        <button type="button" data-v="full" title="Scales and medians stay fixed to the whole board">Whole board</button>
+      </div>
+      <label class="check" for="releases"><input type="checkbox" id="releases"> Connect effort variants</label>
+      <label class="check" for="frontonly"><input type="checkbox" id="frontonly"> Frontier only</label>
+      <label class="check" for="labels"><input type="checkbox" id="labels"> Label every model</label>
+      <button type="button" class="reset" id="reset">Reset all</button>
+    </div>
+    <p class="scope" id="scope"></p>
+  </div>
+
+  <p class="caveat"><strong>The two panels are not on the same scale.</strong> Both axes carry dollar signs, but AI Coding Daily measures dollars per real coding prompt while Artificial Analysis measures dollars per Intelligence Index task; the scores count different work too. Compare the shapes &mdash; who holds the frontier, how a vendor's releases spread, which quadrant a model lands in &mdash; never the raw numbers across panels. Quadrants are drawn from the medians of whatever is <em>currently selected</em>, so filtering moves them.</p>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="panels" id="panels"></div>
+
+  <div class="notes">
+    <p>Scores differ in kind: AI Coding Daily scores 90 points of hand-reviewed project work; the Artificial Analysis Intelligence Index is a weighted composite of ten evaluations, only some of them coding. A model can sit high on one and mid on the other, and that gap is the interesting part.</p>
+    <p id="overlap-note"></p>
+    <p>Models priced at <code>$0.00</code> or with no published price are left out of the plots because a log cost axis has no place for them; they are still in the tables.</p>
+  </div>
+
+  <details>
+    <summary>Data tables</summary>
+    <div id="tables"></div>
+  </details>
+
+  <footer>Selected results from <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily</a> (18 Nov 2026) and the <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis model leaderboard</a> and <a href="https://artificialanalysis.ai/providers/openai">OpenAI provider table</a> (16&ndash;18 Nov 2026).</footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ *
+ * The seam: every benchmark is one entry in BENCHMARKS. To add a third,
+ * append an object with the same shape - nothing else in this file
+ * needs to change. Panels, filters, scales, frontier and tables all
+ * derive from it.
+ *
+ *   id      short key, used in the panel pickers
+ *   tag     2-4 letter badge shown beside a variant in the model picker
+ *   pickerTagField  optional extra field shown in the picker to tell apart
+ *                   rows with the same model name (the coding board runs the
+ *                   same model under different harnesses)
+ *   name    display name
+ *   org     who publishes it
+ *   url     source page
+ *   updated date or date range for the snapshot
+ *   yLabel  what the score axis measures
+ *   xLabel  what the cost axis measures
+ *   costUnit  what one unit of cost buys, named in prose ("coding prompt")
+ *   note    one clause of fine print shown under the panel title
+ *   fields  extra per-row figures for the tooltip and table: [key, label]
+ *   rows    [model, family, vendor, score, cost|null, ...fields]
+ *
+ * `family` is the join key across benchmarks: rows sharing a family are
+ * the same model, however each board spells it. `vendor` is normalised
+ * to one canonical name per lab.
+ * ------------------------------------------------------------------ */
+
+const BENCHMARKS = [
+  {
+    id: "aicd",
+    tag: "AICD",
+    pickerTagField: "harness",
+    name: "Coding score vs cost per prompt",
+    org: "AI Coding Daily",
+    url: "https://aicodingdaily.com/leaderboard",
+    updated: "18 Nov 2026",
+    yLabel: "Total points (max 90)",
+    xLabel: "Average cost per prompt (log)",
+    costUnit: "coding prompt",
+    note: "scores are model + harness, not model alone",
+    fields: [["laravel", "Laravel quality"], ["reactts", "React/TS quality"],
+             ["bugs", "Bug finding"], ["python", "Python quality"], ["edge", "Edge cases"], ["harness", "Harness"]],
+    rows: [
+      ["Opus 5.5 (High)", "Claude Opus 5.5", "Anthropic", 84.95, 0.83, 18.68, 19, 9.1, 18.17, 20, "Claude Code"],
+      ["Fable 5.2 (Medium)", "Claude Fable 5.2", "Anthropic", 84.7, 1.42, 19.13, 19.5, 9.52, 17.8, 18.75, "Claude Code"],
+      ["GPT-6-Astra (High)", "GPT-6 Astra", "OpenAI", 84.25, 0.96, 18.6, 18.17, 9.03, 18.47, 20, "Codex CLI"],
+      ["GPT-6-Astra (Medium)", "GPT-6 Astra", "OpenAI", 83.89, 0.69, 18.2, 17.83, 9.38, 18.5, 20, "Codex CLI"],
+      ["GPT-6.1-Sol (High)", "GPT-6.1 Sol", "OpenAI", 83.86, 0.23, 18.5, 18.83, 9.03, 18, 19.5, "Codex CLI"],
+      ["GPT-6.2-Astra (High)", "GPT-6.2 Astra", "OpenAI", 83.48, 0.72, 18.73, 19.83, 7.15, 17.77, 20, "Codex CLI"],
+      ["GPT-6.2-Astra (Medium)", "GPT-6.2 Astra", "OpenAI", 83.39, 0.48, 18.42, 19.17, 7.57, 18.23, 20, "Codex CLI"],
+      ["GPT-6.2-Sol (High)", "GPT-6.2 Sol", "OpenAI", 83.15, 0.3, 19.17, 19.17, 8.54, 17.27, 19, "Codex CLI"],
+      ["Opus 5.5 (Medium)", "Claude Opus 5.5", "Anthropic", 83.15, 0.57, 18.95, 18.5, 7.98, 18.5, 19.5, "Claude Code"],
+      ["GPT-6.2-Sol (Medium)", "GPT-6.2 Sol", "OpenAI", 83.1, 0.22, 19.12, 19.17, 8.61, 17.5, 19.2, "Codex CLI"],
+      ["GPT-6.1-Sol (Medium)", "GPT-6.1 Sol", "OpenAI", 83.04, 0.15, 18.17, 18, 9.1, 18.27, 19.5, "Codex CLI"],
+      ["Sonnet 5.5 (High)", "Claude Sonnet 5.5", "Anthropic", 80.58, 0.34, 18.68, 18.5, 7.6, 16.83, 19, "Claude Code"],
+      ["Kimi K3.1 Pro (Max)", "Kimi K3.1 Pro", "Moonshot", 79.85, 0.74, 18.55, 18.33, 8.75, 16.47, 17.75, "OpenCode"],
+      ["GPT-6.1-Sol (Low)", "GPT-6.1 Sol", "OpenAI", 78.8, 0.1, 17.53, 16.67, 8.75, 18.1, 18.5, "Codex CLI"],
+      ["Opus 5.5 (Low)", "Claude Opus 5.5", "Anthropic", 78.19, 0.37, 17.37, 18.17, 6.63, 18.1, 18.5, "Claude Code"],
+      ["Gemini 4 Hydrogen (High)", "Gemini 4 Hydrogen", "Google", 78.01, null, 18.23, 17.33, 7.92, 16.27, 18.75, "Antigravity"],
+      ["GPT-6.1-Terra (Max)", "GPT-6.1 Terra", "OpenAI", 77.67, 0.27, 17.82, 18.17, 8.61, 16.7, 16.5, "Codex CLI"],
+      ["Deepseek-V4.1-Flash-1017 (Max)", "DeepSeek V4.1 Flash", "DeepSeek", 77.08, 0.07, 17.42, 18.17, 8.47, 16.27, 17.25, "OpenCode"],
+      ["Deepseek-V4.1-Flash-1017 (Max)", "DeepSeek V4.1 Flash", "DeepSeek", 76.99, null, 18.07, 18.67, 8.75, 16.5, 15.5, "DeepSeek Harness"],
+      ["Haiku 5.5 (High)", "Claude Haiku 5.5", "Anthropic", 76.3, 0.05, 17.3, 18, 7.22, 17.23, 17.25, "Claude Code"],
+      ["Haiku 5.5 (Medium)", "Claude Haiku 5.5", "Anthropic", 75.84, 0.03, 17.32, 17, 7.09, 17.43, 17, "Claude Code"],
+      ["Kimi K3.1 Pro (High)", "Kimi K3.1 Pro", "Moonshot", 75.47, 0.25, 17.7, 17.33, 7.36, 17.8, 17.25, "OpenCode"],
+      ["Sonnet 5.5 (Medium)", "Claude Sonnet 5.5", "Anthropic", 75.44, 0.2, 17.88, 18.33, 6.18, 16.63, 17.25, "Claude Code"],
+      ["Grok 4.7 (High)", "Grok 4.7", "xAI", 75.44, 1.85, 17.7, 18.33, 8.06, 15.6, 16.25, "Cursor"],
+      ["Qwen4-Max (High)", "Qwen4 Max", "Alibaba", 73.67, 0.21, 18.15, 16.83, 6.95, 18.37, 14.15, "OpenCode"],
+      ["Gemini 4 Hydrogen (Medium)", "Gemini 4 Hydrogen", "Google", 73.44, null, 17.35, 16.17, 6.18, 17.27, 16.75, "Antigravity"],
+      ["GPT-6-Luna (Max)", "GPT-6 Luna", "OpenAI", 73.06, 0.03, 18.12, 17.17, 7.08, 16.03, 16.7, "Codex CLI"],
+      ["Gemini 4 Argon (High)", "Gemini 4 Argon", "Google", 72.46, null, 17.15, 18.5, 7.64, 15.17, 14.25, "Devin"],
+      ["SWE-2 (Max)", "SWE-2", "Cognition", 72.45, null, 17.5, 17.83, 6.67, 16.73, 14.45, "Devin"],
+      ["Grok 4.6 (High)", "Grok 4.6", "xAI", 72.28, 0.77, 17.4, 18, 6.56, 15.57, 14.75, "Cursor"],
+      ["GPT-6.1-Terra (Xhigh)", "GPT-6.1 Terra", "OpenAI", 71.99, 0.07, 16.23, 17.5, 8.82, 15.57, 14.4, "Codex CLI"],
+      ["Deepseek-V4.1-Flash-1017 (High)", "DeepSeek V4.1 Flash", "DeepSeek", 71, 0.03, 17.98, 16.83, 6.88, 16.7, 14.25, "OpenCode"],
+      ["MiniMax M3.1-Flash (Max)", "MiniMax M3.1 Flash", "MiniMax", 70.93, null, 17.44, 17, 5.31, 16.9, 15.25, "OpenCode"],
+      ["GPT-6-Luna (Xhigh)", "GPT-6 Luna", "OpenAI", 70.75, 0.03, 17.02, 17.17, 6.39, 16, 15.75, "Codex CLI"],
+      ["Qwen 3.8 Max (0902) (High)", "Qwen3.8 Max", "Alibaba", 70.68, 0.4, 17.75, 18, 5.45, 17.7, 12.95, "OpenCode"],
+      ["GLM-5.3 (High)", "GLM-5.3", "Zhipu", 70.29, 0.19, 17.55, 17.67, 5.38, 16.27, 14.7, "OpenCode"],
+      ["GPT-6.1-Terra (High)", "GPT-6.1 Terra", "OpenAI", 69.31, 0.05, 16.12, 16.17, 7.85, 14.77, 14.4, "Codex CLI"],
+      ["Tencent Hy4 Flash (High)", "Hy4 Flash", "Tencent", 68.81, null, 17.62, 17.67, 5.14, 16.73, 14.2, "OpenCode"],
+      ["SWE-2 Flash (High)", "SWE-2 Flash", "Cognition", 68.62, null, 17.4, 17.33, 4.24, 17.4, 13, "Devin"],
+      ["MiMo-V2.6 Pro (High)", "MiMo-V2.6 Pro", "Xiaomi", 68.37, 0.09, 17.41, 18, 6.18, 15.23, 12.15, "OpenCode"],
+      ["GPT-6.1-Terra (Medium)", "GPT-6.1 Terra", "OpenAI", 68.22, 0.04, 16.28, 16.17, 7.43, 15.67, 14.45, "Codex CLI"],
+      ["GPT-6-Luna (High)", "GPT-6 Luna", "OpenAI", 67.33, 0.01, 16.9, 15.83, 5.35, 15.53, 15, "Codex CLI"],
+      ["Qwen 3.8 Flash (Xhigh)", "Qwen3.8 Flash", "Alibaba", 67.31, 0.04, 16.35, 17.67, 5.7, 16.33, 13.2, "OpenCode"],
+      ["Deepseek-V4-Pro-0813 (Max)", "DeepSeek V4 Pro", "DeepSeek", 66.9, 0.05, 17.3, 16.5, 4.62, 17.83, 11.65, "OpenCode"],
+      ["Deepseek-V4-Pro-0813 (High)", "DeepSeek V4 Pro", "DeepSeek", 65.07, 0.04, 17.25, 16.33, 3.47, 17.3, 12.05, "OpenCode"],
+      ["Mistral Large 4 (High)", "Mistral Large 4", "Mistral", 65.01, 0.18, 17.78, 18.5, 4.14, 15.03, 12.4, "OpenCode"],
+      ["Muse Ember 1.0 (Max)", "Muse Ember", "Meta", 64.52, 0.03, 15.95, 16.67, 5.31, 14.33, 14.7, "OpenCode"],
+      ["MiMo-V2.6 Flash (High)", "MiMo-V2.6 Flash", "Xiaomi", 64.39, 0.04, 17.83, 17.5, 7.46, 14.1, 10.15, "OpenCode"],
+      ["Tencent Hy4 (High)", "Hy4", "Tencent", 62.69, 0.45, 18.05, 16.83, 3.96, 15, 10.65, "OpenCode"],
+      ["Tencent Hy3 (High)", "Hy3", "Tencent", 62.25, 0.05, 16.8, 14.33, 2.64, 14.03, 16.45, "OpenCode"],
+      ["Muse Spark 1.3 (Xhigh)", "Muse Spark", "Meta", 61.69, null, 15.9, 16.67, 5.7, 11.9, 12.65, "OpenCode"],
+      ["GLM-5.3-Flash (Max)", "GLM-5.3 Flash", "Zhipu", 61.46, 0.02, 17.2, 17.17, 4.79, 17, 8.45, "OpenCode"],
+      ["Qwen 3.8 27B (Xhigh)", "Qwen3.8 27B", "Alibaba", 60.71, 0.45, 17.23, 15.67, 3.26, 15.3, 12.15, "OpenCode"],
+      ["GPT-6-Luna (Medium)", "GPT-6 Luna", "OpenAI", 56.7, 0.01, 16.33, 14.17, 3.89, 14.83, 9.7, "Codex CLI"],
+      ["Beam (Max)", "Beam", "Reflection", 51.94, null, 15.7, 15.33, 2.36, 11.2, 10.15, "OpenCode"],
+      ["Composer 2.5", "Composer 2.5", "Cursor", 45.75, 0.1, 16, 15.83, 3.3, 10.1, 5.6, "Cursor"],
+      ["Nemotron 3.5 Super VL (High)", "Nemotron 3.5 Super VL", "NVIDIA", 44, null, 15.01, 15.17, 2.3, 11.9, 5.3, "OpenCode"]
+    ]
+  },
+  {
+    id: "aa",
+    tag: "AA",
+    name: "Intelligence Index vs cost per task",
+    org: "Artificial Analysis",
+    url: "https://artificialanalysis.ai/leaderboards/models",
+    updated: "16–18 Nov 2026",
+    yLabel: "Intelligence Index",
+    xLabel: "Cost per Index task (log)",
+    costUnit: "Index task",
+    note: "composite of coding and other evaluations",
+    fields: [["ctx", "Context window"]],
+    rows: [
+      ["Claude Fable 5.2 (max)", "Claude Fable 5.2", "Anthropic", 65, 26.54, "1M"],
+      ["Claude Fable 5.2 (xhigh)", "Claude Fable 5.2", "Anthropic", 62, 14.83, "1M"],
+      ["GPT-6.2 Astra (max)", "GPT-6.2 Astra", "OpenAI", 62, 4, "1M"],
+      ["Claude Fable 5.2 (high)", "Claude Fable 5.2", "Anthropic", 62, 9.08, "1M"],
+      ["GPT-6.2 Astra (xhigh)", "GPT-6.2 Astra", "OpenAI", 62, 2.52, "1M"],
+      ["Gemini 4 Carbon (high)", "Gemini 4 Carbon", "Google", 60, 5.48, "1M"],
+      ["GPT-6.2 Astra (high)", "GPT-6.2 Astra", "OpenAI", 60, 2.07, "1M"],
+      ["Claude Opus 5.5 (max)", "Claude Opus 5.5", "Anthropic", 59, 10.04, "1M"],
+      ["Gemini 4 Carbon (medium)", "Gemini 4 Carbon", "Google", 58, 4.68, "1M"],
+      ["GPT-6.2 Sol (max)", "GPT-6.2 Sol", "OpenAI", 57, 1.01, "1M"],
+      ["GPT-6.2 Astra (medium)", "GPT-6.2 Astra", "OpenAI", 57, 1.62, "1M"],
+      ["GPT-6 Astra (max)", "GPT-6 Astra", "OpenAI", 57, 6.24, "1M"],
+      ["Claude Opus 5.5 (xhigh)", "Claude Opus 5.5", "Anthropic", 57, 6.05, "1M"],
+      ["Claude Fable 5.2 (medium)", "Claude Fable 5.2", "Anthropic", 56, 3.8, "1M"],
+      ["GPT-6.2 Sol (xhigh)", "GPT-6.2 Sol", "OpenAI", 56, 0.65, "1M"],
+      ["GPT-6 Astra (xhigh)", "GPT-6 Astra", "OpenAI", 55, 3.66, "1M"],
+      ["Claude Sonnet 5.5 (max)", "Claude Sonnet 5.5", "Anthropic", 55, 10.02, "1M"],
+      ["GPT-6.1 Sol (max)", "GPT-6.1 Sol", "OpenAI", 55, 1.27, "1M"],
+      ["GPT-6.2 Sol (high)", "GPT-6.2 Sol", "OpenAI", 55, 0.56, "1M"],
+      ["GPT-6 Astra (high)", "GPT-6 Astra", "OpenAI", 55, 3.24, "1M"],
+      ["Gemini 4 Carbon (low)", "Gemini 4 Carbon", "Google", 54, 5.22, "1M"],
+      ["Claude Fable 5.2 (low)", "Claude Fable 5.2", "Anthropic", 54, 3.1, "1M"],
+      ["Gemini 4 Hydrogen (xhigh)", "Gemini 4 Hydrogen", "Google", 54, 3.16, "1M"],
+      ["GPT-6.2 Sol (medium)", "GPT-6.2 Sol", "OpenAI", 53, 0.41, "1M"],
+      ["GPT-6.1 Sol (xhigh)", "GPT-6.1 Sol", "OpenAI", 52, 0.76, "1M"],
+      ["GPT-6 Astra (medium)", "GPT-6 Astra", "OpenAI", 52, 2.73, "1M"],
+      ["Claude Opus 5.5 (high)", "Claude Opus 5.5", "Anthropic", 52, 3.46, "1M"],
+      ["GPT-6.1 Terra (max)", "GPT-6.1 Terra", "OpenAI", 51, 0.96, "1M"],
+      ["Gemini 4 Hydrogen (high)", "Gemini 4 Hydrogen", "Google", 51, 1.87, "1M"],
+      ["GPT-6.1 Sol (high)", "GPT-6.1 Sol", "OpenAI", 50, 0.59, "1M"],
+      ["Claude Sonnet 5.5 (xhigh)", "Claude Sonnet 5.5", "Anthropic", 50, 4.09, "1M"],
+      ["Gemini 4 Argon (high)", "Gemini 4 Argon", "Google", 50, 4.97, "1M"],
+      ["Muse Wonder Full (max)", "Muse Wonder Full", "Meta", 50, null, "1M"],
+      ["Gemini 4 Argon (medium)", "Gemini 4 Argon", "Google", 48, 4.31, "1M"],
+      ["Claude Opus 5.5 (medium)", "Claude Opus 5.5", "Anthropic", 48, 2.45, "1M"],
+      ["Kimi K3.1 Pro", "Kimi K3.1 Pro", "Moonshot", 46, 3.68, "1M"],
+      ["GPT-6.1 Sol (medium)", "GPT-6.1 Sol", "OpenAI", 46, 0.36, "1M"],
+      ["GPT-6.2 Astra (low)", "GPT-6.2 Astra", "OpenAI", 46, 0.66, "1M"],
+      ["GPT-6.1 Terra (xhigh)", "GPT-6.1 Terra", "OpenAI", 45, 0.4, "1M"],
+      ["Muse Wonder (max)", "Muse Wonder", "Meta", 44, 6.95, "1M"],
+      ["GPT-6 Astra (low)", "GPT-6 Astra", "OpenAI", 43, 1.42, "1M"],
+      ["Qwen4 Max", "Qwen4 Max", "Alibaba", 43, 3.27, "984k"],
+      ["Claude Sonnet 5.5 (high)", "Claude Sonnet 5.5", "Anthropic", 42, 1.64, "1M"],
+      ["GPT-6.1 Terra (high)", "GPT-6.1 Terra", "OpenAI", 42, 0.26, "1M"],
+      ["Muse Wonder (high)", "Muse Wonder", "Meta", 41, 4.56, "1M"],
+      ["Gemini 4 Hydrogen (medium)", "Gemini 4 Hydrogen", "Google", 41, 0.8, "1M"],
+      ["GPT-6.2 Sol (low)", "GPT-6.2 Sol", "OpenAI", 41, 0.18, "1M"],
+      ["GPT-6.1 Terra (medium)", "GPT-6.1 Terra", "OpenAI", 38, 0.17, "1M"],
+      ["Claude Haiku 5.5 (max)", "Claude Haiku 5.5", "Anthropic", 36, 0.41, "1M"],
+      ["Muse Ember (max)", "Muse Ember", "Meta", 36, 0.14, "1M"],
+      ["Grok 4.7 (high)", "Grok 4.7", "xAI", 35, 6.18, "500k"],
+      ["Claude Haiku 5.5 (xhigh)", "Claude Haiku 5.5", "Anthropic", 35, 0.25, "1M"],
+      ["Claude Opus 5.5 (low)", "Claude Opus 5.5", "Anthropic", 35, 0.98, "1M"],
+      ["Grok 4.7 (xhigh)", "Grok 4.7", "xAI", 35, 7.77, "500k"],
+      ["Tencent Hy4", "Hy4", "Tencent", 35, 1.03, "1M"],
+      ["GPT-6.1 Sol (low)", "GPT-6.1 Sol", "OpenAI", 35, 0.16, "1M"],
+      ["Muse Ember (xhigh)", "Muse Ember", "Meta", 34, 0.12, "1M"],
+      ["DeepSeek V4.1 Flash 1017 (max)", "DeepSeek V4.1 Flash", "DeepSeek", 33, 0.6, "1M"],
+      ["GLM-5.3 (max)", "GLM-5.3", "Zhipu", 32, 5.01, "1M"],
+      ["Claude Sonnet 5.5 (medium)", "Claude Sonnet 5.5", "Anthropic", 31, 0.78, "1M"],
+      ["GPT-6.1 Terra (non-reasoning)", "GPT-6.1 Terra", "OpenAI", 31, 0.23, "1M"],
+      ["Grok 4.7 (low)", "Grok 4.7", "xAI", 31, 2.92, "500k"],
+      ["Gemini 3.8 Flash (high)", "Gemini 3.8 Flash", "Google", 31, 7.77, "1M"],
+      ["Inkling 2 Small", "Inkling 2 Small", "Thinking Machines", 31, 1.18, "1M"],
+      ["Claude Haiku 5.5 (high)", "Claude Haiku 5.5", "Anthropic", 30, 0.16, "1M"],
+      ["MiMo-V2.6-Pro", "MiMo-V2.6 Pro", "Xiaomi", 30, 0.26, "1M"],
+      ["Ling 3.1 Flash 1019", "Ling 3.1 Flash", "InclusionAI", 30, 3.19, "1M"],
+      ["Gemini 3.8 Flash (medium)", "Gemini 3.8 Flash", "Google", 30, 6.26, "1M"],
+      ["Step 5 Preview", "Step 5", "StepFun", 29, 2.35, "1M"],
+      ["Qwen3.8-Flash-Next", "Qwen3.8 Flash", "Alibaba", 29, 0.57, "256k"],
+      ["DeepSeek V4.1 Flash 1017 (high)", "DeepSeek V4.1 Flash", "DeepSeek", 29, 0.46, "1M"],
+      ["GPT-6.1 Terra (low)", "GPT-6.1 Terra", "OpenAI", 29, 0.0713, "1M"],
+      ["MiniMax-M3.1-Flash", "MiniMax M3.1 Flash", "MiniMax", 29, 0.49, "1M"],
+      ["GLM-5.3-Flash", "GLM-5.3 Flash", "Zhipu", 28, 0.58, "1M"],
+      ["GPT-6 Luna (max)", "GPT-6 Luna", "OpenAI", 28, 0.15, "1M"],
+      ["MiMo-V2.6-Flash", "MiMo-V2.6 Flash", "Xiaomi", 27, 0.13, "1M"],
+      ["Gemini 4 Hydrogen (low)", "Gemini 4 Hydrogen", "Google", 27, 0.29, "1M"],
+      ["Claude Sonnet 5.5 (low)", "Claude Sonnet 5.5", "Anthropic", 26, 0.51, "1M"],
+      ["Mistral Large 4 (high)", "Mistral Large 4", "Mistral", 26, 2.06, "1M"],
+      ["Muse Spark Open (xhigh)", "Muse Spark", "Meta", 25, 2.02, "1M"],
+      ["Claude Haiku 5.5 (medium)", "Claude Haiku 5.5", "Anthropic", 25, 0.0918, "1M"]
+    ]
+  }
+];
+
+/* ---------------------------- model ---------------------------- */
+
+// Effort is read off the last parenthetical in the model name, so
+// "Qwen3.8 Max (0902) (High)" is a high-effort run of the Max release.
+// Parsing order matters (xhigh before high); display order is the ladder.
+const EFFORT_PARSE = ["non-reasoning", "xhigh", "max", "high", "medium", "low"];
+const EFFORT_ORDER = ["default", "non-reasoning", "low", "medium", "high", "xhigh", "max"];
+const EFFORT_LABEL = {
+  default: "Default", "non-reasoning": "Non-reasoning", low: "Low",
+  medium: "Medium", high: "High", xhigh: "Extra high", max: "Max"
+};
+function effortOf(model) {
+  const groups = model.match(/\(([^)]*)\)/g);
+  if (!groups) return "default";
+  const last = groups[groups.length - 1].toLowerCase();
+  return EFFORT_PARSE.find(e => last.includes(e)) || "default";
+}
+
+const BOARDS = BENCHMARKS.map(b => ({
+  ...b,
+  rows: b.rows.map((r, i) => {
+    const row = {
+      board: b.id, boardTag: b.tag,
+      model: r[0], family: r[1], vendor: r[2], score: r[3], cost: r[4],
+      effort: effortOf(r[0]), extra: {}
+    };
+    b.fields.forEach(([k], j) => { row.extra[k] = r[5 + j]; });
+    // keyed by name and harness, so a data refresh cannot reattach saved picks to other models
+    row.key = [b.id, row.model, b.pickerTagField ? row.extra[b.pickerTagField] : ""].join("|");
+    return row;
+  })
+}));
+const byId = Object.fromEntries(BOARDS.map(b => [b.id, b]));
+const VARIANTS = BOARDS.flatMap(b => b.rows);
+
+// Four hues clear the colorblind-safety floors for every pair on a scatter.
+// The assignment is fixed per vendor so filtering never repaints a survivor;
+// vendors outside the four share a neutral and are told apart by marker shape.
+const VENDOR_HUE = { OpenAI: "--p1", Anthropic: "--p2", DeepSeek: "--p3", Google: "--p4" };
+const SHAPE = { OpenAI: "circle", Anthropic: "square", DeepSeek: "triangle", Google: "diamond" };
+const hueOf = v => `var(${VENDOR_HUE[v] || "--p-other"})`;
+const shapeOf = v => SHAPE[v] || "pill";
+
+const priced = b => b.rows.filter(r => r.cost !== null && r.cost > 0);
+const median = xs => {
+  const s = [...xs].sort((a, b) => a - b), n = s.length, h = n >> 1;
+  return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+};
+const money = c =>
+  c === 0 ? "$0" :
+  c >= 10 ? "$" + c.toFixed(0) :
+  c >= 0.01 ? "$" + c.toFixed(2) : "$" + c.toFixed(4);
+
+const familyBoards = new Map(), familyVendor = new Map();
+for (const r of VARIANTS) {
+  if (!familyBoards.has(r.family)) familyBoards.set(r.family, new Set());
+  familyBoards.get(r.family).add(r.board);
+  if (!familyVendor.has(r.family)) familyVendor.set(r.family, r.vendor);
+}
+const SHARED = new Set([...familyBoards].filter(([, s]) => s.size > 1).map(([f]) => f));
+
+// vendor -> releases -> effort variants, which is what the picker walks
+const TREE = (() => {
+  const vendors = new Map();
+  for (const r of VARIANTS) {
+    if (!vendors.has(r.vendor)) vendors.set(r.vendor, new Map());
+    const fams = vendors.get(r.vendor);
+    if (!fams.has(r.family)) fams.set(r.family, []);
+    fams.get(r.family).push(r);
+  }
+  return [...vendors].map(([vendor, fams]) => {
+    const families = [...fams].map(([family, rows]) => {
+      rows = rows.sort((a, b) =>
+        EFFORT_ORDER.indexOf(a.effort) - EFFORT_ORDER.indexOf(b.effort) ||
+        a.model.localeCompare(b.model));
+      // One row per effort, not one per dataset: "Sonnet 5.5 (Medium)" on the
+      // coding board and "Claude Sonnet 5.5 (medium)" on AA are the
+      // same run of the same release, so they share a line and a checkbox.
+      // Runs that differ by harness keep their own line, since they differ.
+      const tagOf = r => {
+        const tf = byId[r.board].pickerTagField;
+        return (tf && r.extra[tf]) || "";
+      };
+      // the extra tag only earns its own line where one dataset runs the same
+      // release at the same effort twice, under two harnesses
+      const tally = key => {
+        const m = new Map();
+        for (const r of rows) m.set(key(r), (m.get(key(r)) || 0) + 1);
+        return [...m.values()].some(n => n > 1);
+      };
+      const splitTag = tally(r => r.board + "|" + r.effort);
+      // and where even the tag does not tell two runs apart - a dated snapshot
+      // against its base - the model name does
+      const splitName = tally(r => r.board + "|" + r.effort + "|" + tagOf(r));
+      const g = new Map();
+      for (const r of rows) {
+        const tag = splitTag ? tagOf(r) : "";
+        const name = splitName ? r.model : "";
+        const k = r.effort + "|" + tag + "|" + name;
+        if (!g.has(k)) g.set(k, { id: family + "|" + k, effort: r.effort, tag, name, rows: [] });
+        g.get(k).rows.push(r);
+      }
+      // heaviest effort at the top, mirroring how the ladder reads on the chart
+      const groups = [...g.values()].sort((a, b) =>
+        EFFORT_ORDER.indexOf(b.effort) - EFFORT_ORDER.indexOf(a.effort) ||
+        a.tag.localeCompare(b.tag));
+      return { family, rows, groups };
+    }).sort((a, b) => a.family.localeCompare(b.family));
+    return { vendor, families, rows: families.flatMap(f => f.rows) };
+  }).sort((a, b) => b.rows.length - a.rows.length || a.vendor.localeCompare(b.vendor));
+})();
+
+/* ---------------------------- state ---------------------------- */
+
+const STORE = "bsvc-filters-v2";
+const state = {
+  off: new Set(),        // deselected variant keys; empty means everything is in
+  efforts: new Set(),    // struck-out effort levels
+  open: new Set(),       // expanded tree nodes
+  bothOnly: false, frontierOnly: false, labelAll: false, releases: true,
+  scale: "log", pareto: "overall", axes: "fit", search: "",
+  // per board, because a dollar does not mean the same thing on both
+  limits: Object.fromEntries(BOARDS.map(b => [b.id, { maxCost: null, minScore: null }])),
+  panels: [BOARDS[0].id, (BOARDS[1] || BOARDS[0]).id]
+};
+let storageBlocked = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (saved) {
+    for (const k of ["off", "efforts", "open"]) if (Array.isArray(saved[k])) state[k] = new Set(saved[k]);
+    for (const k of ["bothOnly", "frontierOnly", "labelAll", "releases"]) if (typeof saved[k] === "boolean") state[k] = saved[k];
+    if (saved.scale) state.scale = saved.scale;
+    if (saved.pareto) state.pareto = saved.pareto;
+    if (saved.axes) state.axes = saved.axes;
+    if (saved.limits) for (const id in state.limits) {
+      if (saved.limits[id]) Object.assign(state.limits[id], saved.limits[id]);
+    }
+    if (Array.isArray(saved.panels) && saved.panels.every(p => byId[p])) state.panels = saved.panels;
+  }
+} catch (e) { storageBlocked = true; }
+function persist() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      off: [...state.off], efforts: [...state.efforts], open: [...state.open],
+      bothOnly: state.bothOnly, frontierOnly: state.frontierOnly, labelAll: state.labelAll,
+      releases: state.releases, scale: state.scale, pareto: state.pareto, axes: state.axes,
+      limits: state.limits, panels: state.panels
+    }));
+  } catch (e) { storageBlocked = true; }
+}
+
+// The picker is an exclude-list, so "nothing deselected" means everything shows.
+// Effort is a second exclude-list that cuts across every release at once.
+const passes = r =>
+  !state.off.has(r.key) &&
+  !state.efforts.has(r.effort) &&
+  (!state.bothOnly || SHARED.has(r.family));
+
+const paretoOf = rows => rows.filter(m => !rows.some(o =>
+  o !== m && o.cost <= m.cost && o.score >= m.score && (o.cost < m.cost || o.score > m.score)
+)).sort((a, b) => a.cost - b.cost);
+
+const groupBy = (rows, key) => {
+  const m = new Map();
+  for (const r of rows) {
+    if (!m.has(r[key])) m.set(r[key], []);
+    m.get(r[key]).push(r);
+  }
+  return m;
+};
+
+/* ---------------------------- drawing ---------------------------- */
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, text) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+};
+function mark(shape, cx, cy, r, fill) {
+  const a = { class: "mark", fill };
+  if (shape === "square") {
+    const s = r * 1.76;
+    return el("rect", { ...a, x: cx - s / 2, y: cy - s / 2, width: s, height: s, rx: 1.5 });
+  }
+  if (shape === "triangle") {
+    const h = r * 1.95, w = r * 2.1;
+    return el("polygon", { ...a, points: `${cx},${cy - h * 0.62} ${cx + w / 2},${cy + h * 0.38} ${cx - w / 2},${cy + h * 0.38}` });
+  }
+  if (shape === "diamond") {
+    const d = r * 1.32;
+    return el("polygon", { ...a, points: `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}` });
+  }
+  if (shape === "pill") {
+    const w = r * 2.1, h = r * 1.3;
+    return el("rect", { ...a, x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2 });
+  }
+  return el("circle", { ...a, cx, cy, r });
+}
+
+const W = 660, H = 520, PAD = { t: 24, r: 24, b: 50, l: 54 };
+const PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
+const lg = Math.log10;
+const LOG_TICKS = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+const niceStep = raw => {
+  const p = Math.pow(10, Math.floor(lg(raw))), n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+};
+const stepTicks = (min, max, step) => {
+  const out = [];
+  for (let t = Math.ceil(min / step) * step; t <= max + step * 1e-9; t += step) out.push(+t.toFixed(6));
+  return out;
+};
+
+// A board's own budget ceiling and score floor: shared filters cannot express
+// these, because a dollar and a point mean different things on each board.
+function withinLimits(board, r) {
+  const L = state.limits[board.id];
+  return (L.maxCost == null || r.cost <= L.maxCost) &&
+         (L.minScore == null || r.score >= L.minScore);
+}
+
+function viewFor(board) {
+  let rows = priced(board).filter(r => passes(r) && withinLimits(board, r));
+  let frontier = paretoOf(rows);
+  if (state.frontierOnly) {
+    // In "by vendor" mode the frontier people care about is each vendor's own,
+    // so keep the union of those rather than the single overall front.
+    if (state.pareto === "vendor") {
+      const keep = new Set();
+      for (const [, rs] of groupBy(rows, "vendor")) for (const r of paretoOf(rs)) keep.add(r);
+      rows = rows.filter(r => keep.has(r));
+    } else {
+      rows = frontier;
+    }
+    frontier = paretoOf(rows);
+  }
+  if (!rows.length) return { rows, frontier, empty: true, total: priced(board).length };
+
+  // "Whole board" pins the frame and the medians to every priced model, so a
+  // model keeps the same position and the same verdict as filters change.
+  const scopeRows = state.axes === "full" ? priced(board) : rows;
+  const costs = scopeRows.map(r => r.cost), scores = scopeRows.map(r => r.score);
+  const loCost = Math.min(...costs), hiCost = Math.max(...costs);
+  const loS = Math.min(...scores), hiS = Math.max(...scores);
+  const padS = (hiS - loS) * 0.09 || Math.max(1, hiS * 0.05);
+  const yMin = loS - padS, yMax = hiS + padS;
+
+  let sx, xTicks;
+  if (state.scale === "log") {
+    const xMin = loCost / 1.6, xMax = hiCost * 1.5;
+    sx = c => PAD.l + (lg(c) - lg(xMin)) / (lg(xMax) - lg(xMin)) * PW;
+    xTicks = LOG_TICKS.filter(t => t >= xMin && t <= xMax);
+    if (xTicks.length < 2) xTicks = [...new Set([loCost, hiCost])];
+  } else {
+    const xMax = hiCost * 1.08 || 1;
+    sx = c => PAD.l + (c / xMax) * PW;
+    xTicks = stepTicks(0, xMax, niceStep(xMax / 6));
+  }
+  const sy = s => PAD.t + (yMax - s) / (yMax - yMin) * PH;
+
+  const vendorFronts = new Map();
+  if (state.pareto === "vendor") {
+    for (const [v, rs] of groupBy(rows, "vendor")) {
+      const f = paretoOf(rs);
+      if (f.length > 1) vendorFronts.set(v, f);
+    }
+  }
+  const releases = [];
+  if (state.releases) {
+    // ordered by effort, not cost, so the line reads as the effort ladder it is
+    for (const rs of groupBy(rows, "family").values()) {
+      if (rs.length > 1) releases.push([...rs].sort((a, b) =>
+        EFFORT_ORDER.indexOf(a.effort) - EFFORT_ORDER.indexOf(b.effort) || a.cost - b.cost));
+    }
+  }
+
+  return {
+    rows, frontier, sx, sy, xTicks,
+    yTicks: stepTicks(yMin, yMax, niceStep((yMax - yMin) / 6)),
+    medScore: median(scores), medCost: median(costs), vendorFronts, releases,
+    total: priced(board).length, scoped: scopeRows.length
+  };
+}
+
+function drawPanel(panel) {
+  const board = byId[panel.dataset.board];
+  const svg = panel.querySelector("svg.plot");
+  const tip = panel.querySelector(".tip");
+  const stats = panel.querySelector(".stats");
+  const sub = panel.querySelector(".psub");
+  svg.textContent = "";
+  const V = viewFor(board);
+
+  sub.innerHTML = `<a href="${board.url}" target="_blank" rel="noopener">${board.org}</a>, ${board.updated}` +
+    ` &middot; ${V.rows.length} of ${V.total} priced models` +
+    (V.empty ? "" : ` &middot; medians ${V.medScore.toFixed(1)} / ${money(V.medCost)} ` +
+      `(${state.axes === "full" ? "whole board" : "selection"})`) +
+    (board.note ? ` &middot; ${board.note}` : "");
+
+  if (V.empty) {
+    // name the restriction that actually emptied the panel
+    const picked = priced(board).filter(r => !state.off.has(r.key));
+    const L = state.limits[board.id];
+    const why = !priced(board).length ? "this board has no priced models"
+      : !picked.length ? "nothing on this board is ticked in the model picker"
+      : !picked.filter(r => !state.efforts.has(r.effort)).length
+        ? `every ticked model here is a struck-out effort (${[...state.efforts].join(", ")})`
+      : picked.filter(passes).length && !picked.filter(r => passes(r) && withinLimits(board, r)).length
+        ? `no ticked model here is under ${L.maxCost != null ? money(L.maxCost) : "the budget"}` +
+          `${L.minScore != null ? ` and at least ${L.minScore} points` : ""}`
+      : state.bothOnly ? "no ticked model here belongs to a release listed in both datasets"
+      : "the current filters leave nothing on this board";
+    stats.innerHTML = `<span><i>Nothing plotted</i><b>0</b>${why}</span>`;
+    svg.appendChild(el("text", { class: "empty", x: W / 2, y: H / 2 - 8, "text-anchor": "middle" }, "Nothing to plot"));
+    svg.appendChild(el("text", { class: "empty", x: W / 2, y: H / 2 + 12, "text-anchor": "middle" }, why));
+    return;
+  }
+
+  const { sx, sy } = V;
+  const frontSet = new Set(V.frontier);
+  const best = V.rows.reduce((a, b) => b.score > a.score ? b : a);
+  const cheap = V.rows.reduce((a, b) => b.cost < a.cost ? b : a);
+  const value = V.rows.reduce((a, b) => b.score / b.cost > a.score / a.cost ? b : a);
+  stats.innerHTML =
+    `<span><i>Top score</i><b>${best.score}</b>${best.model}</span>` +
+    `<span><i>Cheapest</i><b>${money(cheap.cost)}</b>${cheap.model}</span>` +
+    `<span><i>Most raw points per $</i><b>${(value.score / value.cost).toFixed(0)}</b>${value.model}</span>`;
+
+  // medians need a field to be a median of; below three points they only mislead
+  const showQuadrants = V.rows.length >= 3 || state.axes === "full";
+  if (showQuadrants) svg.appendChild(el("rect", {
+    x: PAD.l, y: PAD.t,
+    width: Math.max(0, sx(V.medCost) - PAD.l), height: Math.max(0, sy(V.medScore) - PAD.t),
+    fill: "var(--wash)"
+  }));
+  for (const t of V.yTicks) {
+    svg.appendChild(el("line", { x1: PAD.l, x2: PAD.l + PW, y1: sy(t), y2: sy(t), stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { class: "tick", x: PAD.l - 9, y: sy(t) + 4, "text-anchor": "end" }, t));
+  }
+  for (const t of V.xTicks) {
+    svg.appendChild(el("line", { x1: sx(t), x2: sx(t), y1: PAD.t, y2: PAD.t + PH, stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { class: "tick", x: sx(t), y: PAD.t + PH + 19, "text-anchor": "middle" }, money(t)));
+  }
+  if (showQuadrants) {
+    svg.appendChild(el("line", { x1: PAD.l, x2: PAD.l + PW, y1: sy(V.medScore), y2: sy(V.medScore), stroke: "var(--axis)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    svg.appendChild(el("line", { x1: sx(V.medCost), x2: sx(V.medCost), y1: PAD.t, y2: PAD.t + PH, stroke: "var(--axis)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    for (const [txt, x, y, anchor] of [
+      ["Above median score, below median cost", PAD.l + 9, PAD.t + 15, "start"],
+      ["Above median score, above median cost", PAD.l + PW - 9, PAD.t + 15, "end"],
+      ["Below median score, below median cost", PAD.l + 9, PAD.t + PH - 8, "start"],
+      ["Below median score, above median cost", PAD.l + PW - 9, PAD.t + PH - 8, "end"]
+    ]) svg.appendChild(el("text", { class: "quad-label", x, y, "text-anchor": anchor }, txt));
+  } else {
+    svg.appendChild(el("text", { class: "quad-label", x: PAD.l + 9, y: PAD.t + 15, "text-anchor": "start" },
+      `${V.rows.length} model${V.rows.length === 1 ? "" : "s"} selected — too few for a median split`));
+  }
+
+  svg.appendChild(el("line", { x1: PAD.l, x2: PAD.l + PW, y1: PAD.t + PH, y2: PAD.t + PH, stroke: "var(--axis)", "stroke-width": 1.5 }));
+  svg.appendChild(el("line", { x1: PAD.l, x2: PAD.l, y1: PAD.t, y2: PAD.t + PH, stroke: "var(--axis)", "stroke-width": 1.5 }));
+  svg.appendChild(el("text", { class: "axis-title", x: PAD.l + PW / 2, y: H - 11, "text-anchor": "middle" },
+    board.xLabel.replace("(log)", state.scale === "log" ? "(log)" : "(linear)")));
+  svg.appendChild(el("text", { class: "axis-title", x: 0, y: 0, "text-anchor": "middle", transform: `translate(13 ${PAD.t + PH / 2}) rotate(-90)` }, board.yLabel));
+
+  // effort ladders: one thin line through the variants of a release
+  for (const rs of V.releases) {
+    svg.appendChild(el("polyline", {
+      points: rs.map(r => `${sx(r.cost)},${sy(r.score)}`).join(" "),
+      fill: "none", stroke: hueOf(rs[0].vendor), "stroke-width": 1.25, opacity: 0.4
+    }));
+  }
+  // per-vendor Pareto fronts
+  for (const [v, f] of V.vendorFronts) {
+    svg.appendChild(el("polyline", {
+      points: f.map(r => `${sx(r.cost)},${sy(r.score)}`).join(" "),
+      fill: "none", stroke: hueOf(v), "stroke-width": 2, "stroke-linejoin": "round", opacity: 0.85
+    }));
+  }
+  // overall Pareto staircase
+  if (state.pareto === "overall") {
+    // starts at the cheapest point that actually exists, never at the axis,
+    // so the line never implies a price nobody sells at
+    let d = "", prevY = 0;
+    V.frontier.forEach((m, i) => {
+      const x = sx(m.cost), y = sy(m.score);
+      d += i === 0 ? `M ${x} ${y}` : ` L ${x} ${prevY} L ${x} ${y}`;
+      prevY = y;
+    });
+    if (d) {
+      d += ` L ${PAD.l + PW} ${prevY}`;
+      svg.appendChild(el("path", {
+        d, fill: "none", stroke: "var(--ink-3)", "stroke-width": 1.5,
+        "stroke-dasharray": "6 5", "stroke-linejoin": "round", opacity: 0.8
+      }));
+    }
+  }
+
+  // A pin survives redraws as long as the model is still plotted.
+  if (panel.dataset.pin && !V.rows.some(r => r.key === panel.dataset.pin)) delete panel.dataset.pin;
+  const pinned = V.rows.find(r => r.key === panel.dataset.pin);
+
+  for (const m of V.rows) {
+    const cx = sx(m.cost), cy = sy(m.score);
+    const g = mark(shapeOf(m.vendor), cx, cy, frontSet.has(m) ? 6.4 : 5.2, hueOf(m.vendor));
+    if (m.key === panel.dataset.pin) g.classList.add("pinned");
+    svg.appendChild(g);
+    const hit = el("circle", {
+      class: "hit", cx, cy, r: 14, tabindex: "0", role: "button",
+      "data-fk": m.key,
+      "aria-pressed": String(m.key === panel.dataset.pin),
+      "aria-label": describe(board, m, frontSet.has(m))
+    });
+    const show = () => {
+      g.classList.add("on");
+      showTip(panel, board, m, cx, cy, frontSet.has(m));
+      if (!panel.dataset.pin) setDetail(panel, board, m, frontSet.has(m), false);
+    };
+    const hide = () => {
+      g.classList.remove("on");
+      tip.classList.remove("show");
+      if (!panel.dataset.pin) setDetail(panel, board, null);
+    };
+    const togglePin = () => {
+      panel.dataset.pin = panel.dataset.pin === m.key ? "" : m.key;
+      if (!panel.dataset.pin) delete panel.dataset.pin;
+      redrawPanel(panel);
+    };
+    hit.addEventListener("mouseenter", show);
+    hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("focus", show);
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("click", togglePin);
+    hit.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); togglePin(); }
+      if (e.key === "Escape" && panel.dataset.pin) { delete panel.dataset.pin; redrawPanel(panel); }
+    });
+    svg.appendChild(hit);
+  }
+  setDetail(panel, board, pinned || null, pinned ? frontSet.has(pinned) : false, !!pinned);
+
+  // Labels stay inside the plot. A label that cannot be placed below or above
+  // its mark without leaving the frame or colliding is dropped, because a
+  // label clipped off the canvas is worse than no label.
+  const placed = [];
+  const free = (x, y) => y >= PAD.t + 10 && y <= PAD.t + PH - 4 &&
+    !placed.some(p => Math.abs(p.y - y) < 17 && Math.abs(p.x - x) < 130);
+  let dropped = 0;
+  const put = m => {
+    const cx = sx(m.cost), cy = sy(m.score);
+    let y = cy + 15;
+    while (y <= PAD.t + PH - 4 && !free(cx, y)) y += 17;
+    if (!free(cx, y)) {
+      y = cy - 9;
+      while (y >= PAD.t + 10 && !free(cx, y)) y -= 17;
+    }
+    if (!free(cx, y)) { dropped++; return; }
+    placed.push({ x: cx, y });
+    const right = cx < PAD.l + PW - 120;
+    svg.appendChild(el("text", { class: "pt-label", x: cx + (right ? 10 : -10), y, "text-anchor": right ? "start" : "end" }, m.model));
+  };
+  for (const m of (state.labelAll || V.rows.length <= 16) ? V.rows : V.frontier) put(m);
+  if (dropped) {
+    svg.appendChild(el("text", { class: "quad-label", x: PAD.l + PW - 9, y: PAD.t + PH - 24, "text-anchor": "end" },
+      `${dropped} label${dropped === 1 ? "" : "s"} hidden — no room; hover a mark instead`));
+  }
+}
+
+// One sentence that stands on its own, used for the mark's accessible name
+// and for the live readout under the chart.
+function describe(board, m, isFront) {
+  const bits = [
+    `${m.model}, ${m.vendor}`,
+    `${board.yLabel.replace(/ \(.*\)/, "")} ${m.score}`,
+    `${money(m.cost)} per ${board.costUnit}`,
+    `${(m.score / m.cost).toFixed(0)} points per dollar`,
+    `${m.effort} effort`
+  ];
+  if (isFront) bits.push("on the cost/score frontier");
+  return bits.join(", ") + ".";
+}
+
+function redrawPanel(panel) {
+  const active = document.activeElement;
+  const fk = active && panel.contains(active) ? active.dataset.fk : null;
+  drawPanel(panel);
+  if (fk) {
+    const again = panel.querySelector(`.hit[data-fk="${CSS.escape(fk)}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
+}
+
+function setDetail(panel, board, m, isFront, isPinned) {
+  const box = panel.querySelector(".detail");
+  if (!m) {
+    box.innerHTML = `<span class="muted">Hover, or tab to a point and press <kbd>Enter</kbd>, to read its figures here. ` +
+      `A pinned point stays until you press <kbd>Esc</kbd> or pin another.</span>`;
+    return;
+  }
+  const fields = board.fields.map(([k, label]) => `${label} ${m.extra[k]}`).join(" &middot; ");
+  box.innerHTML =
+    `<b>${m.model}</b> &middot; ${m.vendor} &middot; ${m.family} &middot; ${m.effort} effort` +
+    `${isFront ? " &middot; on the frontier" : ""}${SHARED.has(m.family) ? " &middot; listed in both datasets" : ""}<br>` +
+    `${board.yLabel.replace(/ \(.*\)/, "")} <b>${m.score}</b> &middot; <b>${money(m.cost)}</b> per ${board.costUnit} &middot; ` +
+    `<b>${(m.score / m.cost).toFixed(0)}</b> points per dollar${fields ? " &middot; " + fields : ""}` +
+    `${isPinned ? ' <span class="muted">(pinned &mdash; Esc to release)</span>' : ""}`;
+}
+
+function showTip(panel, board, m, cx, cy, isFront) {
+  const svg = panel.querySelector("svg.plot"), tip = panel.querySelector(".tip");
+  const fields = board.fields.map(([k, label]) => `<dt>${label}</dt><dd>${m.extra[k]}</dd>`).join("");
+  tip.innerHTML = `<h4>${m.model}</h4>
+    <p class="vendor">${m.vendor} &middot; ${m.family} &middot; ${m.effort} effort${isFront ? " &middot; on the frontier" : ""}${SHARED.has(m.family) ? " &middot; both boards" : ""}</p>
+    <dl>
+      <dt>${board.yLabel.replace(/ \(.*\)/, "")}</dt><dd>${m.score}</dd>
+      <dt>Cost</dt><dd>${money(m.cost)}</dd>
+      <dt>Score per dollar</dt><dd>${(m.score / m.cost).toFixed(0)}</dd>
+      ${fields}
+    </dl>`;
+  const box = svg.getBoundingClientRect(), host = panel.getBoundingClientRect();
+  const k = box.width / W;
+  let left = box.left - host.left + cx * k + 15;
+  const top = box.top - host.top + cy * k - 10;
+  tip.classList.add("show");
+  if (left + tip.offsetWidth > host.width - 8) left = box.left - host.left + cx * k - tip.offsetWidth - 15;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(4, Math.min(top, host.height - tip.offsetHeight - 8)) + "px";
+}
+
+/* ---------------------------- panels ---------------------------- */
+
+const panelsHost = document.getElementById("panels");
+function buildPanels() {
+  panelsHost.textContent = "";
+  state.panels.forEach((boardId, i) => {
+    const p = document.createElement("section");
+    p.className = "panel";
+    p.dataset.board = boardId;
+    const options = BOARDS.map(b =>
+      `<option value="${b.id}"${b.id === boardId ? " selected" : ""}>${b.org} &mdash; ${b.name}</option>`).join("");
+    p.innerHTML = `
+      <div class="phead">
+        <h2 id="t-${i}">${byId[boardId].org}</h2>
+        <select aria-label="Benchmark shown in panel ${i + 1}">${options}</select>
+      </div>
+      <p class="psub"></p>
+      <div class="stats"></div>
+      <div class="limits">
+        <label>Budget ceiling
+          <input type="number" min="0" step="0.01" id="max-${i}" placeholder="any $"
+                 aria-label="Highest cost per ${byId[boardId].costUnit} to show on ${byId[boardId].org}">
+        </label>
+        <label>Score floor
+          <input type="number" min="0" step="0.5" id="min-${i}" placeholder="any score"
+                 aria-label="Lowest ${byId[boardId].yLabel.replace(/ \(.*\)/, "")} to show on ${byId[boardId].org}">
+        </label>
+      </div>
+      <div class="scroller"><svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t-${i}"></svg></div>
+      <div class="tip" aria-hidden="true"></div>
+      <div class="detail" role="status" aria-live="polite"></div>`;
+    p.querySelector("select").addEventListener("change", e => {
+      state.panels[i] = e.target.value;
+      delete p.dataset.pin;
+      persist(); buildPanels(); renderAll();
+    });
+    const maxIn = p.querySelector(`#max-${i}`), minIn = p.querySelector(`#min-${i}`);
+    const L = state.limits[boardId];
+    if (L.maxCost != null) maxIn.value = L.maxCost;
+    if (L.minScore != null) minIn.value = L.minScore;
+    const readLimit = (input, field) => {
+      const v = input.value.trim();
+      state.limits[p.dataset.board][field] = v === "" || isNaN(+v) ? null : +v;
+      persist(); syncScope(); renderAll();
+    };
+    maxIn.addEventListener("input", () => readLimit(maxIn, "maxCost"));
+    minIn.addEventListener("input", () => readLimit(minIn, "minScore"));
+    panelsHost.appendChild(p);
+  });
+}
+
+/* ---------------------------- effort chips ---------------------------- */
+
+const effortHost = document.getElementById("efforts");
+function buildEfforts() {
+  const count = new Map();
+  for (const b of BOARDS) for (const r of priced(b)) count.set(r.effort, (count.get(r.effort) || 0) + 1);
+  effortHost.textContent = "";
+  for (const e of EFFORT_ORDER.filter(x => count.has(x))) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.effort = e;
+    b.setAttribute("aria-pressed", String(!state.efforts.has(e)));
+    b.appendChild(document.createTextNode(e));
+    const n = document.createElement("span");
+    n.className = "n"; n.textContent = count.get(e);
+    b.appendChild(n);
+    b.addEventListener("click", () => {
+      state.efforts.has(e) ? state.efforts.delete(e) : state.efforts.add(e);
+      syncChrome(); renderAll();
+    });
+    effortHost.appendChild(b);
+  }
+}
+
+/* ---------------------------- model picker ---------------------------- */
+
+const treeHost = document.getElementById("tree");
+const isOn = r => !state.off.has(r.key);
+const setRows = (rows, on) => { for (const r of rows) on ? state.off.delete(r.key) : state.off.add(r.key); };
+const onCount = rows => rows.reduce((n, r) => n + (isOn(r) ? 1 : 0), 0);
+const matchRow = (r, q) => !q ||
+  r.model.toLowerCase().includes(q) || r.family.toLowerCase().includes(q) || r.vendor.toLowerCase().includes(q);
+
+function tick(rows, onChange, label, fk) {
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.setAttribute("aria-label", label);
+  cb.dataset.fk = fk;
+  const n = onCount(rows);
+  cb.checked = n === rows.length;
+  cb.indeterminate = n > 0 && n < rows.length;
+  cb.addEventListener("change", () => { onChange(cb.checked); syncChrome(); renderAll(); });
+  return cb;
+}
+function caretButton(open, label, fk, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "caret"; b.dataset.fk = fk;
+  b.setAttribute("aria-expanded", String(open));
+  b.textContent = open ? "▾" : "▸";
+  // a search forces every matching node open, so collapsing would fight it
+  if (state.search.trim()) {
+    b.disabled = true;
+    b.title = "Held open by the search";
+    b.setAttribute("aria-label", `${label}, held open by the search`);
+  } else {
+    b.setAttribute("aria-label", `${open ? "Collapse" : "Expand"} ${label}`);
+    b.addEventListener("click", onClick);
+  }
+  return b;
+}
+function countTag(rows) {
+  const s = document.createElement("span");
+  s.className = "n";
+  s.textContent = `${onCount(rows)}/${rows.length}`;
+  return s;
+}
+function onlyButton(rows, label, fk) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "only"; b.textContent = "only";
+  b.dataset.fk = fk;
+  b.title = `Show ${label} and nothing else`;
+  b.setAttribute("aria-label", `Show only ${label}`);
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    setRows(VARIANTS, false);
+    setRows(rows, true);
+    syncChrome(); renderAll();
+  });
+  return b;
+}
+
+function buildTree() {
+  const q = state.search.trim().toLowerCase();
+  // the tree is rebuilt wholesale, so carry focus and scroll across the rebuild
+  const scroll = treeHost.scrollTop;
+  const active = document.activeElement;
+  const focusKey = active && treeHost.contains(active) ? active.dataset.fk : null;
+  treeHost.textContent = "";
+  let any = false;
+
+  for (const v of TREE) {
+    const vFams = v.families
+      .map(f => ({ ...f, hits: f.rows.filter(r => matchRow(r, q)) }))
+      .filter(f => f.hits.length);
+    if (!vFams.length) continue;
+    any = true;
+
+    const node = document.createElement("div");
+    node.className = "tnode";
+    const row = document.createElement("div");
+    row.className = "trow vrow";
+    const open = q ? true : state.open.has("v:" + v.vendor);
+
+    const caret = caretButton(open, `${v.vendor} releases`, "c:v:" + v.vendor, () => {
+      const k = "v:" + v.vendor;
+      state.open.has(k) ? state.open.delete(k) : state.open.add(k);
+      persist(); buildTree();
+    });
+
+    const sw = document.createElementNS(NS, "svg");
+    sw.setAttribute("width", "13"); sw.setAttribute("height", "13"); sw.setAttribute("viewBox", "0 0 13 13");
+    sw.setAttribute("class", "swatch");
+    const sm = mark(shapeOf(v.vendor), 6.5, 6.5, 5.2, hueOf(v.vendor));
+    sm.setAttribute("stroke", "none");
+    sw.appendChild(sm);
+
+    const name = document.createElement("span");
+    name.className = "tname"; name.textContent = v.vendor;
+    row.append(caret,
+      tick(v.rows, on => setRows(v.rows, on), `Include every ${v.vendor} model`, "k:v:" + v.vendor),
+      sw, name, countTag(v.rows), onlyButton(v.rows, v.vendor, "o:v:" + v.vendor));
+    node.appendChild(row);
+
+    if (open) {
+      const kids = document.createElement("div");
+      kids.className = "tkids";
+      for (const f of vFams) {
+        const fOpen = q ? true : state.open.has("f:" + f.family);
+        const frow = document.createElement("div");
+        frow.className = "trow frow";
+        const fcaret = caretButton(fOpen, `${f.family} effort variants`, "c:f:" + f.family, () => {
+          const k = "f:" + f.family;
+          state.open.has(k) ? state.open.delete(k) : state.open.add(k);
+          persist(); buildTree();
+        });
+        const fname = document.createElement("span");
+        fname.className = "tname"; fname.textContent = f.family;
+        frow.append(fcaret,
+          tick(f.rows, on => setRows(f.rows, on), `Include every ${f.family} variant`, "k:f:" + f.family),
+          fname, countTag(f.rows));
+        if (SHARED.has(f.family)) {
+          const s = document.createElement("span");
+          s.className = "tag"; s.textContent = "both boards";
+          frow.appendChild(s);
+        }
+        frow.appendChild(onlyButton(f.rows, f.family, "o:f:" + f.family));
+        kids.appendChild(frow);
+
+        if (fOpen) {
+          const vkids = document.createElement("div");
+          vkids.className = "tkids";
+          for (const g of f.groups) {
+            const lab = document.createElement("label");
+            lab.className = "trow mrow" + (state.efforts.has(g.effort) ? " struck" : "");
+            const boards = [...new Set(g.rows.map(r => byId[r.board].org))].join(" and ");
+            lab.append(tick(g.rows, on => setRows(g.rows, on),
+              `Include the ${EFFORT_LABEL[g.effort]} variant of ${f.family} on ${boards}`,
+              "k:g:" + g.id));
+            const mn = document.createElement("span");
+            mn.className = "tname"; mn.textContent = EFFORT_LABEL[g.effort];
+            // the line stands for one or two dataset rows; name them on hover
+            lab.title = g.rows.map(r => `${r.model} (${byId[r.board].org})`).join(" · ");
+            lab.appendChild(mn);
+            // which datasets carry this variant, so a single-board one is obvious
+            for (const r of g.rows) {
+              const board = document.createElement("span");
+              board.className = "tag"; board.textContent = byId[r.board].tag;
+              lab.appendChild(board);
+            }
+            for (const extra of [g.tag, g.name]) {
+              if (!extra) continue;
+              const t = document.createElement("span");
+              t.className = "eff"; t.textContent = extra;
+              lab.appendChild(t);
+            }
+            if (g.rows.some(r => r.cost === null)) {
+              const np = document.createElement("span");
+              np.className = "eff"; np.textContent = "no price";
+              lab.appendChild(np);
+            }
+            vkids.appendChild(lab);
+          }
+          kids.appendChild(vkids);
+        }
+      }
+      node.appendChild(kids);
+    }
+    treeHost.appendChild(node);
+  }
+
+  if (!any) {
+    const p = document.createElement("div");
+    p.className = "tempty"; p.textContent = "Nothing matches that search";
+    treeHost.appendChild(p);
+  }
+  treeHost.dataset.listed = VARIANTS.filter(r => matchRow(r, q)).map(r => r.key).join(",");
+  treeHost.scrollTop = scroll;
+  if (focusKey) {
+    const again = treeHost.querySelector(`[data-fk="${CSS.escape(focusKey)}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
+  document.getElementById("pick-listed").disabled = !any;
+}
+
+/* ---------------------------- chrome ---------------------------- */
+
+function segSync(id, value) {
+  for (const b of document.getElementById(id).children)
+    b.setAttribute("aria-pressed", String(b.dataset.v === value));
+}
+// One line that names every restriction currently in force, so a view
+// restored from storage never looks like the full dataset.
+function syncScope() {
+  const on = onCount(VARIANTS);
+  const bits = [];
+  bits.push(on === VARIANTS.length
+    ? `<b>all ${VARIANTS.length}</b> variants ticked`
+    : `<b>${on} of ${VARIANTS.length}</b> variants ticked`);
+  if (state.efforts.size) bits.push(`efforts struck: <b>${[...state.efforts].join(", ")}</b>`);
+  if (state.bothOnly) bits.push("<b>both datasets</b> only");
+  if (state.frontierOnly) bits.push(`<b>${state.pareto === "vendor" ? "per-vendor" : "overall"} frontier</b> only`);
+  for (const b of BOARDS) {
+    const L = state.limits[b.id];
+    if (L.maxCost != null) bits.push(`${b.tag} budget <b>&le; ${money(L.maxCost)}</b>`);
+    if (L.minScore != null) bits.push(`${b.tag} score <b>&ge; ${L.minScore}</b>`);
+  }
+  if (state.axes === "full") bits.push("axes and medians fixed to the <b>whole board</b>");
+  if (storageBlocked) bits.push(`<span class="warn">this browser is blocking local storage, so these settings last only for this visit</span>`);
+  document.getElementById("scope").innerHTML = bits.join(" &middot; ");
+}
+
+function syncChrome() {
+  for (const c of effortHost.children)
+    c.setAttribute("aria-pressed", String(!state.efforts.has(c.dataset.effort)));
+  const on = onCount(VARIANTS);
+  document.getElementById("pickcount").textContent =
+    `${on} of ${VARIANTS.length} variants ticked`;
+  document.getElementById("both").checked = state.bothOnly;
+  document.getElementById("frontonly").checked = state.frontierOnly;
+  document.getElementById("labels").checked = state.labelAll;
+  document.getElementById("releases").checked = state.releases;
+  document.getElementById("toggle-open").textContent = state.open.size ? "Collapse all" : "Expand all";
+  segSync("scale", state.scale);
+  segSync("pareto", state.pareto);
+  segSync("axes", state.axes);
+  buildTree();
+  persist();
+  syncScope();
+}
+
+function buildTables() {
+  const host = document.getElementById("tables");
+  host.textContent = "";
+  for (const board of BOARDS) {
+    const rows = board.rows.filter(passes);
+    const h = document.createElement("h3");
+    h.className = "tabtitle";
+    h.textContent = `${board.org} — ${rows.length} of ${board.rows.length} rows match the filters`;
+    const wrap = document.createElement("div");
+    wrap.className = "tablescroll";
+    wrap.innerHTML = `<table><thead><tr>
+        <th>Model</th><th>Release</th><th>Vendor</th><th>Effort</th><th>Score</th><th>Cost</th><th>Per $</th>
+        ${board.fields.map(([, l]) => `<th>${l}</th>`).join("")}
+      </tr></thead><tbody>${rows.map(r => `<tr>
+        <td>${r.model}</td><td>${r.family}</td><td>${r.vendor}</td><td>${r.effort}</td>
+        <td class="num">${r.score}</td>
+        <td class="num">${r.cost === null ? "N/A" : money(r.cost)}</td>
+        <td class="num">${r.cost ? (r.score / r.cost).toFixed(0) : "—"}</td>
+        ${board.fields.map(([k]) => `<td class="num">${r.extra[k]}</td>`).join("")}
+      </tr>`).join("")}</tbody></table>`;
+    host.append(h, wrap);
+  }
+}
+
+function buildLegend() {
+  const host = document.getElementById("legend");
+  host.textContent = "";
+  const item = (node, text) => {
+    const s = document.createElement("span");
+    s.append(node, document.createTextNode(text));
+    host.appendChild(s);
+  };
+  const swatch = vendor => {
+    const sw = document.createElementNS(NS, "svg");
+    sw.setAttribute("width", "14"); sw.setAttribute("height", "14"); sw.setAttribute("viewBox", "0 0 14 14");
+    const m = mark(shapeOf(vendor), 7, 7, 5.4, hueOf(vendor));
+    m.setAttribute("stroke", "none");
+    sw.appendChild(m);
+    return sw;
+  };
+  const line = (stroke, width, dash, opacity) => {
+    const sw = document.createElementNS(NS, "svg");
+    sw.setAttribute("width", "26"); sw.setAttribute("height", "10"); sw.setAttribute("viewBox", "0 0 26 10");
+    sw.appendChild(el("line", {
+      x1: 0, x2: 26, y1: 5, y2: 5, stroke, "stroke-width": width,
+      ...(dash ? { "stroke-dasharray": dash } : {}), opacity
+    }));
+    return sw;
+  };
+  for (const v of Object.keys(VENDOR_HUE)) item(swatch(v), v);
+  item(swatch("__other"), "every other vendor");
+  item(line("var(--ink-3)", 1.5, "6 5", 0.8), "cost/score frontier");
+  item(line("var(--p1)", 2, null, 0.85), "one vendor's own frontier");
+  item(line("var(--p1)", 1.25, null, 0.4), "effort ladder within a release");
+  item(line("var(--axis)", 1.5, "5 4", 1), "medians of the current selection");
+}
+
+function renderAll() {
+  for (const p of panelsHost.children) drawPanel(p);
+  buildTables();
+}
+
+/* wiring */
+document.getElementById("search").addEventListener("input", e => {
+  state.search = e.target.value; buildTree();
+});
+document.getElementById("pick-listed").addEventListener("click", () => {
+  const listed = new Set((treeHost.dataset.listed || "").split(",").filter(Boolean));
+  setRows(VARIANTS, false);
+  setRows(VARIANTS.filter(r => listed.has(r.key)), true);
+  syncChrome(); renderAll();
+});
+document.getElementById("pick-all").addEventListener("click", () => { state.off.clear(); syncChrome(); renderAll(); });
+document.getElementById("pick-none").addEventListener("click", () => { setRows(VARIANTS, false); syncChrome(); renderAll(); });
+document.getElementById("toggle-open").addEventListener("click", () => {
+  if (state.open.size) state.open.clear();
+  else for (const v of TREE) {
+    state.open.add("v:" + v.vendor);
+    for (const f of v.families) state.open.add("f:" + f.family);
+  }
+  syncChrome();
+});
+for (const b of document.querySelectorAll("[data-clear]")) {
+  b.addEventListener("click", () => { state[b.dataset.clear].clear(); syncChrome(); renderAll(); });
+}
+document.getElementById("both").addEventListener("change", e => { state.bothOnly = e.target.checked; syncChrome(); renderAll(); });
+document.getElementById("frontonly").addEventListener("change", e => { state.frontierOnly = e.target.checked; persist(); renderAll(); });
+document.getElementById("labels").addEventListener("change", e => { state.labelAll = e.target.checked; persist(); renderAll(); });
+document.getElementById("releases").addEventListener("change", e => { state.releases = e.target.checked; persist(); renderAll(); });
+for (const id of ["scale", "pareto", "axes"]) {
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("button[data-v]");
+    if (!b) return;
+    state[id] = b.dataset.v;
+    syncChrome(); renderAll();
+  });
+}
+document.getElementById("reset").addEventListener("click", () => {
+  state.off.clear(); state.efforts.clear(); state.open.clear();
+  state.bothOnly = state.frontierOnly = state.labelAll = false;
+  state.releases = true; state.scale = "log"; state.pareto = "overall";
+  state.axes = "fit"; state.search = "";
+  for (const id in state.limits) state.limits[id] = { maxCost: null, minScore: null };
+  state.panels = [BOARDS[0].id, (BOARDS[1] || BOARDS[0]).id];
+  for (const p of panelsHost.children) delete p.dataset.pin;
+  document.getElementById("search").value = "";
+  buildPanels(); syncChrome(); renderAll();
+});
+addEventListener("resize", () => {
+  for (const t of document.querySelectorAll(".tip")) t.classList.remove("show");
+});
+
+document.getElementById("overlap-note").innerHTML =
+  `<strong>${SHARED.size} releases appear on both boards</strong> ` +
+  `(${[...SHARED].sort().join(", ")}). Those are the ones worth reading across panels. ` +
+  `Four vendors carry a fixed hue and marker shape &mdash; OpenAI, Anthropic, DeepSeek, Google &mdash; because four ` +
+  `is as many colors as stay reliably distinguishable side by side on a scatter. Every other vendor shares the ` +
+  `neutral pill; use the picker to pull one out.`;
+
+buildEfforts();
+buildLegend();
+buildPanels();
+syncChrome();
+renderAll();
+</script>
+</body>
+</html>
