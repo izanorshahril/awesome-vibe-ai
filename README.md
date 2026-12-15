@@ -214,10 +214,13 @@ The summary reports how many distinct channels and authors discussed each tool.
 | Resource | Notes |
 | --- | --- |
 | [Abide](https://github.com/coldteadotai/abide) | Hooks that flag coding-agent edits against rules in `AGENTS.md` and `CLAUDE.md` using the hosted Jev model. |
+| [Honey for Devs](https://github.com/Green-PT/honey-for-devs) | Token optimization and anti-verbosity skill designed to eliminate conversational filler and enforce compact execution. |
+| [I Have ADHD](https://github.com/ayghri/i-have-adhd) | Cognitive load reduction skill structuring outputs into action-first numbered steps with time estimates. |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Open-source agent skill collection for TDD, debugging, code review, and domain modeling. |
 | [mcpc](https://github.com/apify/mcpc) | CLI client for inspecting MCP servers and calling their tools over stdio or HTTP. |
 | [Peon Ping](https://www.peonping.com/) | Audio alerts when a coding agent finishes or requests approval. |
 | [pi-pstack skills](https://github.com/kkgogogo17/pi-pstack/tree/main/skills) | Open-source skill pack for the Pi coding agent stack. |
+| [pstack](https://github.com/cursor/plugins/tree/main/plugins/pstack) | Deep-first workflow focusing on rigorous planning, verification maintenance, unslop code cleaning, and parallelized execution. |
 | [RTK](https://www.rtk-ai.app/) | CLI that filters verbose command output before it reaches a coding agent's context. |
 
 ## LLM Applications, Workflow Nodes, and Templates
