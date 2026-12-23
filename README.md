@@ -23,7 +23,10 @@ The summary reports how many distinct channels and authors discussed each tool.
 - [AI Coding and Developer Tools](#ai-coding-and-developer-tools)
   - [IDE and Editor Assistants](#ide-and-editor-assistants)
   - [Terminal and Autonomous Coding Agents](#terminal-and-autonomous-coding-agents)
+  - [Coding Agent Managers](#coding-agent-managers)
 - [Agent Frameworks and Orchestration](#agent-frameworks-and-orchestration)
+- [Personal and Always-On Agents](#personal-and-always-on-agents)
+- [Shared Workspaces for People and Agents](#shared-workspaces-for-people-and-agents)
 - [Agent Skills and Plugins](#agent-skills-and-plugins)
 - [LLM Applications, Workflow Nodes, and Templates](#llm-applications-workflow-nodes-and-templates)
 - [Browser, Desktop, and Workflow Agents](#browser-desktop-and-workflow-agents)
@@ -44,7 +47,6 @@ The summary reports how many distinct channels and authors discussed each tool.
 - [Evaluation and Observability](#evaluation-and-observability)
 - [Infrastructure, Deployment, and MLOps](#infrastructure-deployment-and-mlops)
 - [Benchmarks and Leaderboards](#benchmarks-and-leaderboards)
-- [Outdated and Solo Projects (Pending Removal)](#outdated-and-solo-projects-pending-removal)
 
 ## Major AI Ecosystems and Multi-Product Providers
 
@@ -64,9 +66,8 @@ The summary reports how many distinct channels and authors discussed each tool.
 | | [NotebookLM](https://notebooklm.google/) | Research assistant transforming uploaded documents into grounded notes and Audio Overviews (also accessible directly through Gemini). |
 | | [Vertex AI](https://cloud.google.com/vertex-ai) | Google Cloud enterprise platform for Gemini model tuning, serving, and MLOps. |
 | **Meta** | [AudioCraft](https://github.com/facebookresearch/audiocraft) | Open-source deep learning framework for audio and music generation. |
-| | [Llama Open Models](https://github.com/meta-llama/llama) | Premier open-weight model family for local runtime, fine-tuning, and cloud deployment. |
-| **Microsoft** | [AutoGen](https://github.com/microsoft/autogen) | Open-source multi-agent conversation framework. |
-| | [Azure AI Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) | Unified cloud platform for building, evaluating, and deploying AI models. |
+| | [Llama Open Models](https://github.com/meta-llama/llama-models) | Premier open-weight model family for local runtime, fine-tuning, and cloud deployment. |
+| **Microsoft** | [Azure AI Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) | Unified cloud platform for building, evaluating, and deploying AI models. |
 | | [Phi Models](https://github.com/microsoft/Phi-3Cookbook) | Compact open model family optimized for local and edge execution. |
 | | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Open-source Model Context Protocol server for Playwright browser automation. |
 | | [Semantic Kernel](https://github.com/microsoft/semantic-kernel) | Enterprise agent SDK for C#, Python, and Java. |
@@ -76,6 +77,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | | [Codex CLI](https://github.com/openai/codex) | Command-line developer agent for automated code generation and codebase editing. |
 | | [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Python agent framework with handoffs, guardrails, and tracing. |
 | | [OpenAI Platform / API](https://platform.openai.com/) | Developer API access for text, reasoning (o1/o3), vision, realtime audio, and embeddings. |
+| **Perplexity** | [Hydra](https://github.com/perplexityai/hydra) | Open-weight model for single-agent and multi-agent web research, linked here through its Rust harness, also named Hydra. |
 | **xAI** | [Grok](https://x.ai/) | Realtime web-connected conversational model with vision and product features. |
 | | [Grok Build](https://github.com/xai-org/grok-build) | Open-source CLI build and coding agent powered by Grok. |
 
@@ -89,7 +91,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | **DeepSeek** | [DeepSeek GitHub](https://github.com/deepseek-ai) | Open-weight repositories for reasoning (R1) and coding (V3) models. |
 | | [DeepSeek Platform](https://www.deepseek.com/) | Hosted web assistant and commercial API endpoint for cost-effective inference. |
 | **Moonshot AI / Kimi** | [Kimi Chat](https://kimi.moonshot.cn/) | Flagship web and mobile conversational assistant platform. |
-| | [Kimi Code CLI](https://github.com/MoonshotAI/kimi-cli) | Open-source terminal agent for coding tasks. |
+| | [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code) | Open-source terminal agent for coding tasks. |
 | | [Moonshot Platform](https://platform.moonshot.cn/) | Developer API endpoint platform. |
 | **Xiaomi / MiMo** | [MiMo Platform](https://mimo.xiaomi.com/) | Xiaomi AI platform and model ecosystem. |
 | | [MiMo-Code](https://github.com/XiaomiMiMo/MiMo-Code) | Open-source developer CLI agent by Xiaomi. |
@@ -101,15 +103,17 @@ The summary reports how many distinct channels and authors discussed each tool.
 | Resource | Notes |
 | --- | --- |
 | [Groq](https://groq.com/) | Ultra-fast inference engine for open-weight models. |
+| [LiteLLM](https://github.com/BerriAI/litellm) | Open-source API proxy for routing 100+ LLMs with unified input/output schemas. |
 | [OpenRouter](https://openrouter.ai/) | Unified API gateway accessing many models with routing, fallbacks, and price comparisons. |
-| [Poolside](https://github.com/poolsideai) | Open model platform and developer ecosystem for Laguna coding models. |
+| [Portkey](https://portkey.ai/) | AI gateway for routing, fallback strategy, and latency control, now sold as Prisma AIRS AI Gateway. |
 | [Together AI](https://www.together.ai/) | Cloud platform for open model inference, fine-tuning, and serverless hosting. |
 
 ## Open Models and Reasoning Models
 
 | Resource | Notes |
 | --- | --- |
-| [OLMo](https://github.com/allenai/OLMo) | Open model family with fully open training artifacts and code. |
+| [OLMo](https://github.com/allenai/OLMo-core) | Open model family with fully open training artifacts and code. |
+| [Poolside](https://github.com/poolsideai) | Open model platform and developer ecosystem for Laguna coding models. |
 | [StarCoder2](https://github.com/bigcode-project/starcoder2) | Open code-focused LLM family. |
 
 ## Local and Self-Hosted AI
@@ -117,13 +121,11 @@ The summary reports how many distinct channels and authors discussed each tool.
 | Resource | Notes |
 | --- | --- |
 | [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm) | Open-source desktop/server private AI app with RAG, agents, and multi-model support. |
-| [GPT4All](https://github.com/nomic-ai/gpt4all) | Open-source local chat app and model ecosystem for desktop users. |
 | [Jan](https://github.com/janhq/jan) | Offline-first desktop AI assistant and local model manager. |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Core C/C++ inference engine for CPU, GPU, and Apple Silicon. |
 | [Llamafile](https://github.com/Mozilla-Ocho/llamafile) | Executable single-file LLM distribution format by Mozilla. |
 | [LocalAI](https://github.com/mudler/LocalAI) | OpenAI-compatible local inference server for CPU/GPU hardware. |
 | [Ollama](https://github.com/ollama/ollama) | Local model runner with a simple CLI, REST API, and model library. |
-| [Open WebUI](https://github.com/open-webui/open-webui) | Feature-rich self-hosted AI Web UI supporting local and remote models. |
 | [SGLang](https://www.sglang.io/) | Open-source serving framework for language and multimodal models. |
 | [vLLM](https://github.com/vllm-project/vllm) | High-throughput LLM serving engine for production local/cloud inference. |
 | [LM Studio](https://lmstudio.ai/) | Free desktop app for discovering, downloading, and running local LLMs. |
@@ -132,8 +134,9 @@ The summary reports how many distinct channels and authors discussed each tool.
 
 | Resource | Notes |
 | --- | --- |
+| [Berd](https://github.com/block/berd) | Open-source desktop app by Block for working with AI agents, built on the Goose backend. |
 | [LibreChat](https://github.com/danny-avila/LibreChat) | Open-source self-hosted multi-model chat interface with plugin support. |
-| [LobeChat](https://github.com/lobehub/lobe-chat) | Open-source modern chat frontend with agent, plugin, and multimodal support. |
+| [Open WebUI](https://github.com/open-webui/open-webui) | Feature-rich self-hosted AI Web UI supporting local and remote models. |
 | [SillyTavern](https://github.com/SillyTavern/SillyTavern) | Local-first open-source chat frontend for custom prompts, agents, and personas. |
 | [Perplexity](https://www.perplexity.ai/) | AI search engine and research assistant with cited web sources. |
 | [Poe](https://poe.com/) | Multi-bot interface for testing and interacting with diverse AI models. |
@@ -145,12 +148,12 @@ The summary reports how many distinct channels and authors discussed each tool.
 
 | Resource | Notes |
 | --- | --- |
-| [Continue](https://github.com/continuedev/continue) | Open-source customizable AI coding assistant for VS Code and JetBrains. |
 | [Zed](https://github.com/zed-industries/zed) | Open-source high-performance code editor with native AI assistant and agent mode. |
 | [Amazon Q Developer](https://aws.amazon.com/q/developer/) | IDE assistant for coding, cloud, and security workflows. |
 | [Cursor](https://cursor.com/) | AI-native IDE built around codebase-aware chat and multi-file edits. |
 | [GitHub Copilot](https://github.com/features/copilot) | IDE code completion, chat, agent mode, and pull request assistance. |
 | [JetBrains AI](https://www.jetbrains.com/ai/) | Deep AI completion and chat integrated across JetBrains IDEs. |
+| [Kiro](https://github.com/kirodotdev/Kiro) | Agentic IDE by Amazon that turns prompts into specs, with a companion CLI; the linked repository is its issue tracker. |
 | [Windsurf](https://windsurf.com/) | Agentic IDE with Cascade-style codebase interaction. |
 
 ### Terminal and Autonomous Coding Agents
@@ -162,13 +165,13 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [CodeBuff](https://github.com/CodebuffAI/codebuff) | Fast open-source agent for automated codebase editing. |
 | [CommandCode](https://github.com/CommandCodeAI/command-code) | Open-source agent CLI for command execution and refactoring. |
 | [Crush](https://github.com/charmbracelet/crush) | Terminal-native interactive AI coding agent built with Charm CLI tools. |
+| [Factory](https://github.com/Factory-AI/factory) | Development platform built around the Droid coding agent, available in the terminal, editors, and chat tools. |
+| [Freehand](https://github.com/microsoft/FreeHand) | Minimal open-source agent harness by Microsoft with one bash tool and model-managed context. |
 | [GitHub Copilot CLI](https://github.com/cli/cli) | Official GitHub command-line assistant for Copilot workflows. |
 | [Goose](https://github.com/aaif-goose/goose) | Open-source AI Alliance developer agent for codebase automation. |
 | [KiloCode](https://github.com/Kilo-Org/kilocode) | Open-source CLI agent for code execution and task automation. |
-| [Kiro](https://github.com/kirodotdev/Kiro) | Open-source terminal developer assistant by Amazon. |
 | [Kon](https://github.com/0xku/kon) | Open-source Python CLI coding agent for terminal pair programming. |
 | [Mini-SWE](https://github.com/SWE-agent/mini-swe-agent) | Minimalist open-source software engineering agent for issue resolution. |
-| [Nanobot](https://github.com/HKUDS/nanobot) | Open-source ultra-lightweight codebase agent. |
 | [Oh My Pi (Omp)](https://github.com/can1357/oh-my-pi) | Open-source feature-expanded terminal coding agent frontend. |
 | [OpenCode](https://github.com/anomalyco/opencode) | Open-source CLI coding agent for codebase navigation and edits. |
 | [OpenHands](https://github.com/All-Hands-AI/OpenHands) | Open-source autonomous software engineering platform and agent. |
@@ -177,37 +180,71 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [Pi](https://github.com/earendil-works/pi) | Open-source terminal coding agent with skills, prompt templates, and a TypeScript SDK. |
 | [PR-Agent](https://github.com/qodo-ai/pr-agent) | Open-source AI pull request reviewer, doc generator, and code improver. |
 | [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) | Open-source coding and research agent by Prime Intellect. |
-| [Reasonix](https://github.com/esengine/DeepSeek-Reasonix) | DeepSeek-native agent tailored for reasoning and coding. |
-| [Roo Code](https://github.com/RooCodeInc/Roo-Code) | Open-source autonomous coding agent with specialized mode personas. |
 | [SWE-agent](https://github.com/SWE-agent/SWE-agent) | Open-source agent system for resolving real GitHub software engineering issues. |
-| [T3 Code](https://github.com/pingdotgg/t3code) | Open-source multi-platform coding agent harness. |
 | [Tau](https://github.com/huggingface/tau) | Open-source Python-based coding agent reference implementation. |
 | [TmuxAI](https://github.com/alvinunreal/tmuxai) | Open-source Tmux-integrated terminal AI pair assistant. |
 | [Warp](https://github.com/warpdotdev/warp) | AI-integrated terminal built for developer productivity. |
 | [Qodo](https://www.qodo.ai/) | Code quality, test generation, and review platform for AI workflows. |
 
+### Coding Agent Managers
+
+Apps that launch, control and review several separate coding agents, such as Claude Code and Codex, from one interface.
+They drive other agents instead of being one.
+
+| Resource | Notes |
+| --- | --- |
+| [Orca](https://github.com/stablyai/orca) | Open-source desktop and mobile app that runs several coding agents in parallel Git worktrees, locally or on remote machines. |
+| [PandaCode](https://github.com/aicodeking/pandacode) | Source-available desktop workspace that runs installed coding CLIs side by side with Git, a terminal, and a browser. |
+| [T3 Code](https://github.com/pingdotgg/t3code) | Open-source desktop, web, and phone interface for controlling the coding agents installed on your machine. |
+| [Traycer](https://github.com/traycerai/traycer) | Open-source desktop app that runs existing coding agents in parallel and lets them message each other. |
+
 ## Agent Frameworks and Orchestration
 
 | Resource | Notes |
 | --- | --- |
-| [AgentsMesh](https://github.com/AgentsMesh/AgentsMesh) | Open-source multi-platform agent coordination mesh network. |
 | [CrewAI](https://github.com/crewaiinc/crewai) | Multi-agent role-playing orchestration framework. |
 | [DSPy](https://github.com/stanfordnlp/dspy) | Open-source framework for optimizing LM prompts and pipeline weights. |
-| [Factory](https://github.com/Factory-AI) | Open-source self-improving SDLC agent framework. |
 | [Google ADK](https://github.com/google/adk-python) | Open-source agent development kit for Gemini workflows. |
 | [Haystack](https://github.com/deepset-ai/haystack) | Production open-source pipeline framework for RAG and agent search. |
-| [Hermes-Agent](https://github.com/NousResearch/hermes-agent) | All-round open-source agent framework by Nous Research. |
 | [LangChain](https://github.com/langchain-ai/langchain) | Open-source framework for building LLM applications, tools, and retrievers. |
 | [LangGraph](https://github.com/langchain-ai/langgraph) | Graph-based open-source framework for stateful, multi-agent workflows. |
+| [Legion](https://github.com/huggingface/legion) | Runner by Hugging Face for swarms of collaborating agents on Harbor tasks, with each agent in its own container. |
 | [Letta](https://github.com/letta-ai/letta) | Stateful agent framework with long-term memory management. |
 | [LlamaIndex](https://github.com/run-llama/llama_index) | Data-centric open-source framework for RAG, memory, and indexing. |
 | [Mastra](https://github.com/mastra-ai/mastra) | TypeScript agent framework for workflows, memory, and integrations. |
 | [MetaGPT](https://github.com/FoundationAgents/MetaGPT) | Multi-agent framework modeling software role workflows. |
-| [OpenClaw](https://github.com/openclaw/openclaw) | Open-source self-improving agent framework. |
 | [PraisonAI](https://github.com/MervinPraison/PraisonAI) | Open-source multi-agent framework for automated task orchestration. |
 | [Pydantic AI](https://github.com/pydantic/pydantic-ai) | Type-safe Python agent framework built on Pydantic. |
+| [Rasa](https://github.com/RasaHQ/rasa) | Open-source conversational assistant framework, now in maintenance mode. |
 | [Smolagents](https://github.com/huggingface/smolagents) | Lightweight code-first Python agent library from Hugging Face. |
-| [Traycer](https://github.com/traycerai/traycer) | Open-source agent orchestration and workflow engine. |
+| [SmolSwarm](https://github.com/huggingface/smol-swarm) | Recipes by Hugging Face for training and evaluating multi-agent swarms with open models. |
+
+## Personal and Always-On Agents
+
+Assistants that belong to one person, remember context, and keep working in the background across that person's apps and devices.
+
+| Resource | Notes |
+| --- | --- |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Open-source personal agent by Nous Research that remembers preferences and turns finished tasks into reusable skills. |
+| [Infinitary](https://github.com/infinitary-labs/infinitary-apps) | Open-source desktop app where one lead agent plans your work, hands tasks to other agents, and runs schedules. |
+| [Nanobot](https://github.com/HKUDS/nanobot) | Lightweight open-source personal agent with memory, scheduled tasks, and chat app connections. |
+| [OpenClaw](https://github.com/openclaw/openclaw) | Open-source personal assistant that runs on your own computer and answers in your existing chat apps. |
+| [Claude Duet](https://claude.com/product/claude-duet) | Proactive agent by Anthropic that watches connected apps, sends briefs, and picks up tasks. |
+| [Dots](https://chatgpt.com/dots/) | Personal agents by OpenAI inside ChatGPT, each with its own cloud computer and memory. |
+| [Gemini Spark](https://gemini.google/overview/productivity/) | Background agent by Google for tasks across Workspace and connected apps, now called Tasks in Gemini. |
+| [Grok Bot](https://x.ai/bot) | Always-on agents by xAI that work in your tools from their own cloud computer. |
+| [Muse](https://ai.meta.com/muse/) | Personal agent by Meta for everyday tasks on desktop, mobile, and WhatsApp. |
+
+## Shared Workspaces for People and Agents
+
+Shared rooms, channels, task boards, or org charts where people and AI agents work together as teammates.
+
+| Resource | Notes |
+| --- | --- |
+| [Buzz](https://github.com/block/buzz) | Open-source, self-hostable team workspace by Block where people and agents share the same rooms and event log. |
+| [LobeHub](https://github.com/lobehub/lobehub) | Self-hostable agent platform, formerly LobeChat, that adds AI agents to a team's existing chat apps. |
+| [Paperclip](https://github.com/paperclipai/paperclip) | Open-source server and dashboard for managing a team of AI agents through tasks, org charts, budgets, and approvals. |
+| [Switch](https://github.com/sandbox-quantum/switch) | Open-source rooms for people and agents in Slack, Teams, Discord, Telegram, and Mattermost, self-hosted or in the cloud. |
 
 ## Agent Skills and Plugins
 
@@ -220,7 +257,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [mcpc](https://github.com/apify/mcpc) | CLI client for inspecting MCP servers and calling their tools over stdio or HTTP. |
 | [Peon Ping](https://www.peonping.com/) | Audio alerts when a coding agent finishes or requests approval. |
 | [pi-pstack skills](https://github.com/kkgogogo17/pi-pstack/tree/main/skills) | Open-source skill pack for the Pi coding agent stack. |
-| [pstack](https://github.com/cursor/plugins/tree/main/plugins/pstack) | Deep-first workflow focusing on rigorous planning, verification maintenance, unslop code cleaning, and parallelized execution. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Deep-first workflow focusing on rigorous planning, verification maintenance, unslop code cleaning, and parallelized execution. |
 | [RTK](https://www.rtk-ai.app/) | CLI that filters verbose command output before it reaches a coding agent's context. |
 
 ## LLM Applications, Workflow Nodes, and Templates
@@ -228,9 +265,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | Resource | Notes |
 | --- | --- |
 | [awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps) | Curated collection of open-source agent, RAG, and voice application templates. |
-| [Buzz](https://github.com/block/buzz) | Open-source conversational agent platform workspace by Block. |
 | [Dify](https://github.com/langgenius/dify) | Open-source application platform for orchestrating LLMs, agents, and RAG. |
-| [Flowise](https://github.com/FlowiseAI/Flowise) | Open-source visual UI node builder for AI agents and RAG flows. |
 | [GPT Researcher](https://github.com/assafelovic/gpt-researcher) | Autonomous open-source agent for web research and synthesis. |
 | [Langflow](https://github.com/langflow-ai/langflow) | Visual canvas framework for constructing LangChain/LangGraph flows. |
 | [STORM](https://github.com/stanford-oval/storm) | Stanford research project for automated deep-dive report generation. |
@@ -274,7 +309,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [Midjourney](https://www.midjourney.com/) | Commercial image generation model known for high aesthetic quality. |
 | [PhotoRoom](https://www.photoroom.com/) | E-commerce photo background generation and editing. |
 | [Recraft](https://www.recraft.ai/) | Design-focused vector, icon, and brand asset generation platform. |
-| [Stable Diffusion](https://github.com/Stability-AI/stablediffusion) | Open-weight image generation model ecosystem and architecture. |
+| [Stable Diffusion](https://github.com/Stability-AI/generative-models) | Open-weight image generation model ecosystem and architecture. |
 
 ## Video Generation and Visual Media
 
@@ -305,9 +340,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [LiveKit Agents](https://github.com/livekit/agents) | Open-source framework for building realtime voice and video AI agents. |
 | [Murmur](https://github.com/letsgetrusty/Murmur) | On-device dictation, text cleanup, and read-aloud for Apple Silicon Macs. |
 | [Pipecat](https://github.com/pipecat-ai/pipecat) | Open-source framework for real-time multimodal and voice agents. |
-| [Rasa](https://github.com/RasaHQ/rasa) | Open-source conversational assistant framework. |
 | [Vapi](https://vapi.ai/) | Low-latency orchestration API for voice assistants. |
-| [Vocode](https://github.com/vocodedev/vocode-core) | Open-source Python library for building voice LLM apps. |
 
 ## 3D Asset Generation
 
@@ -348,6 +381,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [Graphify](https://github.com/Graphify-Labs/graphify) | Open-source GraphRAG knowledge graph construction framework. |
 | [GraphRAG](https://github.com/microsoft/graphrag) | Open-source Graph-based RAG extraction and reasoning engine. |
 | [LightRAG](https://github.com/HKUDS/LightRAG) | Open-source lightweight graph retrieval engine for low-cost GraphRAG. |
+| [Potpie](https://github.com/potpie-ai/potpie) | Open-source CLI that builds a local context graph of a codebase for coding agents to query. |
 
 ### Agent Memory Systems
 
@@ -371,7 +405,6 @@ The summary reports how many distinct channels and authors discussed each tool.
 
 | Resource | Notes |
 | --- | --- |
-| [Potpie](https://github.com/potpie-ai/potpie) | Open-source codebase context and ontology framework for SDLC agents. |
 | [PrivateGPT](https://github.com/zylon-ai/private-gpt) | Local, privacy-first open-source document Q&A application. |
 | [Quivr](https://github.com/QuivrHQ/quivr) | Open-source second-brain and knowledge base app powered by RAG. |
 | [RAGFlow](https://github.com/infiniflow/ragflow) | Deep document understanding RAG engine with workflow capabilities. |
@@ -394,12 +427,10 @@ The summary reports how many distinct channels and authors discussed each tool.
 | --- | --- |
 | [BentoML](https://github.com/bentoml/BentoML) | Open-source framework for building and serving AI applications. |
 | [KServe](https://github.com/kserve/kserve) | Open-source Kubernetes-native model serving platform. |
-| [LiteLLM](https://github.com/BerriAI/litellm) | Open-source API proxy for routing 100+ LLMs with unified input/output schemas. |
 | [MLflow](https://github.com/mlflow/mlflow) | Open-source platform for ML experiment tracking and model registry. |
 | [AWS Bedrock](https://aws.amazon.com/bedrock/) | Cloud foundation model hosting, agent, and RAG service. |
 | [Databricks Mosaic AI](https://www.databricks.com/product/machine-learning) | Enterprise data platform for model training, serving, and governance. |
 | [Modal](https://modal.com/) | Serverless Python infrastructure for running GPU/CPU jobs. |
-| [Portkey](https://portkey.ai/) | AI gateway for routing, fallback strategy, and latency control. |
 | [Replicate](https://replicate.com/) | Cloud API platform for running open-source models on demand. |
 | [RunPod](https://www.runpod.io/) | On-demand cloud GPU instances and serverless inference. |
 | [Weights & Biases](https://wandb.ai/) | Platform for tracking experiments, dataset versioning, and evaluation. |
@@ -418,13 +449,3 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [OpenRouter Rankings](https://openrouter.ai/rankings) | Real-world usage and token volume rankings across model providers. |
 | [SWE-bench](https://github.com/swe-bench/SWE-bench) | Benchmark dataset evaluating agents on real GitHub issues. |
 | [WebArena](https://github.com/web-arena-x/webarena) | End-to-end web environment benchmark for web-based agents. |
-
-## Outdated and Solo Projects (Pending Removal)
-
-> [!NOTE]
-> This category tracks projects flagged for potential future removal based on low activity (> 1 month without updates), explicit discontinuation, or single-maintainer status (solo developer with only automated bot/AI contributors).
-
-| Resource | Notes | Status / Reason |
-| --- | --- | --- |
-| [Sora](https://openai.com/sora) | Generative text-to-video creation tool and model. | **Discontinued**: Web experience and API shut down by OpenAI in early 2026. |
-| [TaskWeaver](https://github.com/microsoft/TaskWeaver) | Microsoft code-first agent framework for data analytics. | **Archived**: Repository archived on GitHub by maintainers in March 2026. |
