@@ -107,6 +107,7 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [OpenRouter](https://openrouter.ai/) | Unified API gateway accessing many models with routing, fallbacks, and price comparisons. |
 | [Portkey](https://portkey.ai/) | AI gateway for routing, fallback strategy, and latency control, now sold as Prisma AIRS AI Gateway. |
 | [Together AI](https://www.together.ai/) | Cloud platform for open model inference, fine-tuning, and serverless hosting. |
+| [XiuRouter](https://router.xiu.ai/en) | Paid multi-model API supporting Chat Completions, Responses, Anthropic Messages and Gemini GenerateContent, with per-request usage and cost records. |
 
 ## Open Models and Reasoning Models
 
