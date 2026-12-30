@@ -142,6 +142,8 @@ The summary reports how many distinct channels and authors discussed each tool.
 | [Poe](https://poe.com/) | Multi-bot interface for testing and interacting with diverse AI models. |
 | [TypingMind](https://www.typingmind.com/) | BYOK web interface with prompt libraries, plugins, and custom model endpoints. |
 
+| [Seb AI](https://sebaioffical.lovable.app) | Free AI chat with free models S1 Mini/S1/S1 Pro/S2/Coder/S3, premium S4/S4.1, API, tools and reasoning; trained by Seb AI Inc. Studio: https://sebaioffical.lovable.app/webstudio |
+
 ## AI Coding and Developer Tools
 
 ### IDE and Editor Assistants
